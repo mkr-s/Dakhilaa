@@ -1974,8 +1974,7 @@ function advSubmit(){ clearInterval(advS.timerId); advS.active=false;
     currentProfile.history=(currentProfile.history||[]).concat([he]); if(currentProfile.history.length>30) currentProfile.history=currentProfile.history.slice(-30);
     try{ logAttempt({ mode:"advanced", name:advS.name, score:pct, marks:total, correct:correct, total:advS.qs.length, order:[] }, advS.qs.map(function(q,i){ var m=(rows[i]?rows[i].m:0), has=advHasAns(i); return { qid:(q.img||null), sub:(q.subject||""), you:null, corr:null, ok:(m>0), skipped:!has, t:0 }; })); }catch(e){ console.error("adv log", e); }
     currentProfile.stats.testsTaken+=1;
-    if(USE_FIREBASE && fbDB && currentUser){ fbDB.collection("users").doc(currentUser).set({ testsTaken:firebase.firestore.FieldValue.increment(1), history:currentProfile.history },{merge:true}).catch(function(e){ console.error(e); }); }
-    else { persistDB(); }
+    saveResult((USE_FIREBASE && fbDB && currentUser)?{ testsTaken:firebase.firestore.FieldValue.increment(1) }:{});
   }
 }
 function advAnsText(q){ var ans=q.answer; if(ans.marksall) return "Awarded to all"; if(q.type==="multiple") return (ans.opts||[]).join(", "); if(q.type==="numerical") return q.raw.replace("Answer:","").trim(); return ans.opt||""; }
@@ -2168,7 +2167,7 @@ function mnFinishPractice(){
     try{ logAttempt({ mode:"mains", name:mnS.name, score:Math.round(correct/graded*100), marks:marks, correct:correct, total:graded, order:[] }, mnS.qs.map(function(q,i){ var p=mnS.picks[i], sk=(p==null); return { qid:(q.img||null), sub:(q.subject||""), you:null, corr:null, ok:(!sk&&mnIsCorrect(q,p)), skipped:sk, t:0, topic:(q.topic||"") }; })); }catch(e){ console.error("mn log", e); }
     currentProfile.history=(currentProfile.history||[]).concat([he]); trimHistory();
     if(currentProfile.stats) currentProfile.stats.testsTaken=(currentProfile.stats.testsTaken||0)+1;
-    if(USE_FIREBASE && fbDB && currentUser){ try{ fbDB.collection("users").doc(currentUser).set({ testsTaken:firebase.firestore.FieldValue.increment(1), history:currentProfile.history },{merge:true}).catch(function(){}); }catch(e){ console.error(e); } }
+    if(USE_FIREBASE && fbDB && currentUser){ saveResult({ testsTaken:firebase.firestore.FieldValue.increment(1) }); }
     else { try{ persistDB(); }catch(e){} }
   }
   srBackSec="tests"; var _bb=document.getElementById("sr_backBtn"); if(_bb) _bb.textContent="← Back to Tests";
@@ -2357,7 +2356,7 @@ function mnSubmit(){
     // feed the growth matrix (same readiness scale as the diagnostic/full mock)
     var _weak=null,_worst=2; Object.keys(r.perSub).forEach(function(s){ var d=r.perSub[s]; var tot=d.c+d.w+d.b; var a=tot>0?d.c/tot:0; if(a<_worst){ _worst=a; _weak=s; } });
     currentProfile.last={ readiness:pctInt, weakest:(_weak||""), est:r.marks, per:(currentProfile.last&&currentProfile.last.per)||null };
-    if(USE_FIREBASE && fbDB && currentUser){ try{ fbDB.collection("users").doc(currentUser).set({ testsTaken:firebase.firestore.FieldValue.increment(1), history:currentProfile.history },{merge:true}).catch(function(){}); }catch(e){ console.error("mock save failed (non-blocking)", e); } }
+    if(USE_FIREBASE && fbDB && currentUser){ saveResult({ testsTaken:firebase.firestore.FieldValue.increment(1) }); }
     else { persistDB(); }
     try{ upsertGrowth(); }catch(e){ console.error("growth update failed (non-blocking)", e); }
   }
@@ -3149,6 +3148,8 @@ function renderContentInsights(){
   }
 }
 function submitTest(){
+  if(!testState || testState.submitted) return;      // no double submit
+  testState.submitted=true;
   if(testState.timerId) clearInterval(testState.timerId);
   var qs=testState.questions, ans=testState.answers, total=qs.length, correct=0, wrong=0;
   var per={}; SUBJECTS.forEach(function(s){ per[s]={c:0,t:0,w:0}; });
@@ -3162,14 +3163,19 @@ function submitTest(){
   var histEntry={ type:(isMock?(testState.mockName||"Mock Test"):modeLabel(testState.mode)), score:scorePct, marks:(isMock?marks:null), correct:correct, total:total, subjects:subjTags, date:Date.now() };
   histEntry.review=qs.map(function(q,i){ return { img:q.img, stem:q.stem, opts:q.opts, figureImg:q.figureImg, sub:q.subject, you:(ans[i]==null?null:ans[i]), corr:q.correct, sol:q.sol||"", opt:true }; });
   currentProfile.history=(currentProfile.history||[]).concat([histEntry]); trimHistory();
-  if(isMock) renderMockReport(per, correct, wrong, total, marks, scorePct, qs, ans);
-  else if(diag) renderDiagnosticReport(per, correct, total, scorePct, qs, ans);
-  else renderPracticeResult(correct, total, scorePct, qs, ans);
-  if(USE_FIREBASE && fbDB && currentUser){
-    var upd={ testsTaken:firebase.firestore.FieldValue.increment(1), questionsSolved:firebase.firestore.FieldValue.increment(total), correctAnswers:firebase.firestore.FieldValue.increment(correct), history:currentProfile.history };
-    if(diag && currentProfile.last){ upd.lastReadiness=currentProfile.last.readiness; upd.weakestSubject=currentProfile.last.weakest; upd.lastEst=currentProfile.last.est; upd.lastPer=currentProfile.last.per; }
-    fbDB.collection("users").doc(currentUser).set(upd,{merge:true}).catch(function(e){ console.error(e); });
-  } else { persistDB(); }
+  try{
+    if(isMock) renderMockReport(per, correct, wrong, total, marks, scorePct, qs, ans);
+    else if(diag) renderDiagnosticReport(per, correct, total, scorePct, qs, ans);
+    else renderPracticeResult(correct, total, scorePct, qs, ans);
+  }catch(e){ console.error("report", e); }
+  try{
+    var upd={};
+    if(USE_FIREBASE && fbDB && currentUser){
+      upd={ testsTaken:firebase.firestore.FieldValue.increment(1), questionsSolved:firebase.firestore.FieldValue.increment(total), correctAnswers:firebase.firestore.FieldValue.increment(correct) };
+      if(diag && currentProfile.last){ upd.lastReadiness=currentProfile.last.readiness; upd.weakestSubject=currentProfile.last.weakest; upd.lastEst=currentProfile.last.est; upd.lastPer=currentProfile.last.per; }
+    }
+    saveResult(upd);
+  }catch(e){ console.error("save", e); }
   try{ tsAccrue(testState.current);
     var richRev=qs.map(function(q,i){ var sk=(ans[i]==null); return { qid:(q.id!=null?q.id:(q.img||null)), sub:q.subject, you:(sk?null:ans[i]), corr:q.correct, ok:(ans[i]===q.correct), skipped:sk, t:((testState.timeMs&&testState.timeMs[i])||0), unsure:!!(testState.unsure&&testState.unsure[i]) }; });
     logAttempt({ mode:testState.mode, name:testState.mockName, score:scorePct, marks:(isMock?marks:null), correct:correct, total:total, order:testState.order }, richRev);
@@ -3326,6 +3332,30 @@ function trimHistory(){
   if(!currentProfile||!currentProfile.history) return;
   var h=currentProfile.history; if(h.length>30){ h=currentProfile.history=h.slice(-30); }
   var seen=0; for(var i=h.length-1;i>=0;i--){ if(h[i] && h[i].review){ seen++; if(seen>8) delete h[i].review; } }
+}
+/* Firestore refuses any field that is `undefined` (image-only questions have no stem/options),
+   and the whole save used to fail — sometimes before the result screen opened. This cleans the
+   history and keeps it under Firestore's 1 MB document limit (oldest answer-reviews dropped first). */
+function cleanHistory(){
+  if(!currentProfile) return [];
+  var h; try{ h=JSON.parse(JSON.stringify(currentProfile.history||[])); }catch(e){ h=[]; }
+  var size=function(){ try{ return JSON.stringify(h).length; }catch(e){ return 0; } };
+  for(var i=0;i<h.length && size()>850000;i++){ if(h[i] && h[i].review) delete h[i].review; }
+  currentProfile.history=h;
+  return h;
+}
+/* Saves the result (history + counters) to the student's account. Never throws. */
+function saveResult(extra){
+  try{
+    var h=cleanHistory();
+    if(USE_FIREBASE && fbDB && currentUser){
+      var upd={ history:h }; Object.keys(extra||{}).forEach(function(k){ upd[k]=extra[k]; });
+      fbDB.collection("users").doc(currentUser).set(upd,{merge:true}).catch(function(e){
+        console.error("saveResult", e);
+        payToast("Result couldn't be saved to your account — check your internet.", true);
+      });
+    } else { persistDB(); }
+  }catch(e){ console.error("saveResult", e); }
 }
 var srBackSec="mytests";
 /* reopen a past attempt's answers + solutions from My Tests */
