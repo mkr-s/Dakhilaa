@@ -308,11 +308,26 @@ window.crashRead=function(id,i){
 window.crashCloseRead=function(){ disarm(); renderTab(); var el=$("crTab"); if(el) el.scrollIntoView({block:"start"}); };
 
 /* ---------------- sales (not enrolled) ---------------- */
+/* Free mocks — open to every student without buying (list comes from the server). */
+function freeHTML(L){
+  var ids=(L.free||[]).filter(function(id){ return (L.ids||[]).indexOf(id)>=0; });
+  if(!ids.length || Date.now()>CR.validUntil) return "";
+  var att=L.attempts||{}, run=L.running||{};
+  var h='<div class="cr-box" style="border-color:rgba(74,222,128,.45)"><h4>🎁 Try '+ids.length+' full mock'+(ids.length>1?'s':'')+' free <small>real JEE Main pattern · 75 Q · 3 hrs · full analysis</small></h4><div class="cr-grid">';
+  ids.forEach(function(id){
+    var n=mnum(id), a=att[id], lv=level(n);
+    if(a) h+='<div class="cr-mk done"><span class="lv" style="color:#4ade80">FREE · done</span><span class="no">Mock '+n+'</span><span class="sc">'+a.marks+'/300</span><button class="btn btn-outline" onclick="crashReview(\''+id+'\')">View analysis</button></div>';
+    else if(run[id]) h+='<div class="cr-mk run"><span class="lv" style="color:#fbbf24">FREE · in progress</span><span class="no">Mock '+n+'</span><span class="sc">'+fmt(run[id]-Date.now())+' left</span><button class="btn" onclick="crashOpen(\''+id+'\')">Resume →</button></div>';
+    else h+='<div class="cr-mk"><span class="lv" style="color:#4ade80">FREE · '+lv[0]+'</span><span class="no">Mock '+n+'</span><span class="sc">75 Q · 3 hrs</span><button class="btn" onclick="crashOpen(\''+id+'\')">Attempt free →</button></div>';
+  });
+  return h+'</div><p style="color:var(--muted);font-size:13px;margin-top:10px">Like it? The other '+(100-ids.length)+' mocks unlock when you join.</p></div>';
+}
 function salesHTML(L){
   if(L.bought && L.expired) return '<div class="coming"><div class="ic">🏁</div><b>The JEE Main Jan 2027 Crash Course ended on 31 January 2027.</b><p style="margin-top:6px">Thank you for preparing with Dakhilaa. All the best for your results!</p></div>';
   var closed=Date.now()>CR.validUntil;
   return '<div class="cr-sales">'+
     '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main January 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
+    freeHTML(L)+
     '<div class="cr-bens">'+
       '<div class="cr-ben">🎯<b>The real paper stops scaring you</b><span>Same pattern, same clock, same pressure — 100 times.</span></div>'+
       '<div class="cr-ben">🔍<b>Stop repeating the same mistakes</b><span>Every wrong option tells you which mistake you made.</span></div>'+
@@ -609,7 +624,7 @@ window.crashOverviewCard=function(){
   var c=$("crOvCard"); if(!c){ c=document.createElement("div"); c.id="crOvCard"; c.style.marginBottom="18px"; ov.insertBefore(c, ov.firstChild); }
   load(false).then(function(L){
     if(L.enrolled){ var nx=nextMock(); c.innerHTML='<div class="cr-next"><div><h3>🔥 Crash Course'+(nx?' — next: Mock '+mnum(nx.id):'')+'</h3><p>'+Object.keys(L.attempts||{}).length+' of 100 mocks done · access till 31 Jan 2027</p></div><button class="btn" onclick="go(\'crash\')">Open →</button></div>'; }
-    else if(!(L.bought&&L.expired) && Date.now()<CR.validUntil){ c.innerHTML='<div class="cr-next"><div><h3>🔥 New: JEE Main Jan 2027 Crash Course</h3><p>100 full mocks · mistake-reason analysis · 60-day plan — '+CR.price+', till 31 Jan 2027</p></div><button class="btn" onclick="go(\'crash\')">See it →</button></div>'; }
+    else if(!(L.bought&&L.expired) && Date.now()<CR.validUntil){ var fr=(L.free||[]).filter(function(id){ return (L.ids||[]).indexOf(id)>=0; }).length; c.innerHTML='<div class="cr-next"><div><h3>🔥 New: JEE Main Jan 2027 Crash Course</h3><p>'+(fr?('🎁 '+fr+' full mocks FREE — try now · '):'')+'100 full mocks · mistake-reason analysis · 60-day plan — '+CR.price+', till 31 Jan 2027</p></div><button class="btn" onclick="go(\'crash\')">'+(fr?'Try free →':'See it →')+'</button></div>'; }
     else c.innerHTML="";
   }).catch(function(){ c.innerHTML=""; });
 };

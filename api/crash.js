@@ -25,7 +25,7 @@ var OWNER_EMAIL = "mukeshit3043@gmail.com";
 var OWNER_PHONE = "+919599105264";   // same owner as firestore.rules
 var DURATION_MS = 180 * 60 * 1000;
 var GRACE_MS = 5 * 60 * 1000;
-var FREE_MOCKS = [];            // e.g. ["m01"] to let non-enrolled students try Mock 01
+var FREE_MOCKS = ["m01", "m02"]; // free for every logged-in student, even without buying
 // Course access ends automatically at 31 Jan 2027, 11:59:59 PM IST (= 18:29:59 UTC).
 var VALID_UNTIL = Date.UTC(2027, 0, 31, 18, 29, 59);
 var HIST_MIN = -75, HIST_LEN = 376;
