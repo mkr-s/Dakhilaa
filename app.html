@@ -436,6 +436,10 @@
   .adv-sol{ margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
   .adv-sol summary{ cursor:pointer; color:var(--orange-l); font-weight:700; font-size:13px; }
   .adv-sol img{ width:100%; border-radius:8px; background:#fff; margin-top:8px; }
+  .cv-text{ background:#fff; color:#0f172a; padding:12px 14px; border-radius:8px; text-align:left; font-size:15.5px; line-height:1.7; margin-top:6px; }
+  .cv-text ol.cv-opts{ margin:8px 0 0 22px; padding:0; } .cv-text ol.cv-opts li{ margin:3px 0; }
+  .cv-text svg{ max-width:100%; height:auto; display:block; margin:8px auto; }
+  .cv-text .cv-ans{ color:#15803d; font-weight:800; }
   .mn-hint{ font-size:13px; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:10px; padding:9px 12px; margin-bottom:14px; }
   .mn-solbox{ margin:6px 0 16px; border:1px solid rgba(34,197,94,.35); border-radius:12px; padding:12px; background:rgba(34,197,94,.06); }
   .mn-soltag{ font-size:12.5px; font-weight:700; color:var(--green); margin-bottom:10px; }
@@ -1098,6 +1102,14 @@ var allQuestions=[];
 /* converted image->text questions (grows over time); merged onto questions by img path */
 var CONVERTED={};
 function mergeConverted(list){ try{ if(!CONVERTED||!list) return; list.forEach(function(q){ var c=q&&q.img?CONVERTED[q.img]:null; if(c){ if(c.stem!=null) q.stem=c.stem; if(c.opts) q.opts=c.opts; if(c.figure) q.figureImg=c.figure; if(c.format) q.cformat=c.format; } }); }catch(e){} }
+/* Dakhilaa text versions: replace any question/solution image that has a text version in converted_text.json */
+function cvOnly(list,need){ try{ var f=list.filter(function(q){ return q.stem!=null || (CONVERTED&&q.img&&CONVERTED[q.img]); }); return f.length>=(need||1)?f:list; }catch(e){ return list; } }
+function cvKey(src){ try{ return decodeURIComponent(new URL(src,location.href).pathname.replace(/^\/+/,"")); }catch(e){ return src||""; } }
+function cvSwapImg(img){ try{ if(!img||!img.parentNode||img.getAttribute("data-cv")||!CONVERTED) return; var c=CONVERTED[cvKey(img.getAttribute("src")||"")]; if(!c) return; img.setAttribute("data-cv","1"); var d=document.createElement("div"); d.className="cv-text";
+  if(c.format==="sol"){ d.innerHTML=c.html||""; } else { var h=(c.stem||""); if(c.opts&&c.opts.length){ h+='<ol class="cv-opts">'; c.opts.forEach(function(o){ h+='<li>'+o+'</li>'; }); h+='</ol>'; } if(c.figure) h+='<img data-cv="1" src="'+c.figure+'" alt="figure" style="max-width:100%">'; d.innerHTML=h; }
+  img.parentNode.replaceChild(d,img); kRender(d); }catch(e){} }
+function cvSweep(root){ try{ var imgs=(root||document).querySelectorAll("img:not([data-cv])"); for(var i=0;i<imgs.length;i++) cvSwapImg(imgs[i]); }catch(e){} }
+try{ new MutationObserver(function(ms){ if(!CONVERTED) return; ms.forEach(function(m){ for(var k=0;k<m.addedNodes.length;k++){ var n=m.addedNodes[k]; if(n.nodeType!==1) continue; if(n.tagName==="IMG") cvSwapImg(n); else if(n.querySelectorAll) cvSweep(n); } }); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
 var currentUser=null, currentEmail="", currentProfile=null;
 var SUBJECTS=["Physics","Chemistry","Mathematics"];
 var MIN_PASS=6;
@@ -1751,7 +1763,7 @@ function qbFilter(el){ var c=document.querySelectorAll("#qb_chips .chip"); for(v
 var FREE_QB=25;
 function qbLoad(){
   qb.pool=shuffle(allQuestions.filter(function(q){ return qb.subject==="Mixed"?true:q.subject===qb.subject; }).slice());
-  if(!hasPaid()) qb.pool=qb.pool.slice(0,FREE_QB);
+  if(!hasPaid()) qb.pool=shuffle(cvOnly(qb.pool,FREE_QB).slice()).slice(0,FREE_QB);
   qb.idx=0; qbRender();
   var b=document.getElementById("qb_gate");
   if(b) b.classList.toggle("hidden", hasPaid());
@@ -1812,7 +1824,7 @@ function recordDiag(){
   if(USE_FIREBASE && fbDB && currentUser){ fbDB.collection("users").doc(currentUser).set({ diagMonth:p.diagMonth, diagCount:p.diagCount },{merge:true}).catch(function(e){ console.error(e); }); }
   else { persistDB(); }
 }
-function pickDiag(){ var per={Physics:4,Chemistry:3,Mathematics:3}; var out=[]; SUBJECTS.forEach(function(s){ var pool=allQuestions.filter(function(q){ return q.subject===s; }); out=out.concat(shuffle(pool.slice()).slice(0,per[s])); }); return shuffle(out).slice(0,DIAG_QS); }
+function pickDiag(){ var per={Physics:4,Chemistry:3,Mathematics:3}; var out=[]; SUBJECTS.forEach(function(s){ var pool=cvOnly(allQuestions.filter(function(q){ return q.subject===s; }),per[s]); out=out.concat(shuffle(pool.slice()).slice(0,per[s])); }); return shuffle(out).slice(0,DIAG_QS); }
 function startDiagnostic(){
   if(!hasPaid()){
     if(diagUsed()>=FREE_DIAG_PER_MONTH){ openPricingModal("You've used all "+FREE_DIAG_PER_MONTH+" free diagnostics this month. Upgrade for unlimited diagnostics and full access."); return; }
@@ -2695,8 +2707,8 @@ function mn11StartChap(sub,i){
   mnBegin("Class 11 · "+sub+" · "+ch.topic, qs, false);
 }
 
-function startDaily(){ var pool=shuffle(allQuestions.slice()).slice(0,10); beginTest(pool, "daily", false); }
-function startSubjectTest(){ var pool=allQuestions.filter(function(q){ return q.subject===subjTestPick; }); beginTest(shuffle(pool.slice()).slice(0,25), "subject", false); }
+function startDaily(){ var pool=shuffle(cvOnly(allQuestions,10).slice()).slice(0,10); beginTest(pool, "daily", false); }
+function startSubjectTest(){ var pool=cvOnly(allQuestions.filter(function(q){ return q.subject===subjTestPick; }),25); beginTest(shuffle(pool.slice()).slice(0,25), "subject", false); }
 function modeLabel(m){ return m==="diagnostic"?"Diagnostic":(m==="mock"?"Mock Test":(m==="subject"?"Subject Test":(m==="daily"?"Daily Practice":"Test"))); }
 function computeSections(qs){ var secs=[], cur=null; qs.forEach(function(q,i){ if(!cur||cur.name!==q.subject){ cur={name:q.subject,start:i,end:i}; secs.push(cur); } else cur.end=i; }); return secs; }
 function sectionOf(i){ for(var k=0;k<testState.sections.length;k++){ var s=testState.sections[k]; if(i>=s.start&&i<=s.end) return s; } return testState.sections[0]; }
@@ -3581,7 +3593,7 @@ function initApp(){
       allQuestions=data;
       /* best-effort: load converted text questions and merge (file may not exist yet) */
       return fetch("converted_text.json").then(function(r){ return r.ok?r.json():{}; }).catch(function(){ return {}; })
-        .then(function(conv){ CONVERTED=conv||{}; mergeConverted(allQuestions); });
+        .then(function(conv){ CONVERTED=conv||{}; mergeConverted(allQuestions); cvSweep(document); });
     })
     .then(function(){
       buildMocks();
