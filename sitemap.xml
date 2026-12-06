@@ -62,7 +62,7 @@
   </url>
   <url>
     <loc>https://www.dakhilaa.com/jee-main-percentile-vs-rank.html</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -86,7 +86,7 @@
   </url>
   <url>
     <loc>https://www.dakhilaa.com/last-30-days-jee-main-revision-plan.html</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -190,6 +190,30 @@
     <loc>https://www.dakhilaa.com/jee-main-percentile-predictor.html</loc>
     <lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.dakhilaa.com/jee-main-score-calculator.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.dakhilaa.com/jee-main-mock-test-2027.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.dakhilaa.com/jee-main-2027-exam-day-guide.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.dakhilaa.com/jee-main-2027-paper-solutions.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
 </urlset>

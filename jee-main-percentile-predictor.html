@@ -129,7 +129,7 @@
 <header>
   <div class="nav">
     <a class="brand" href="index.html"><img src="logo.png" alt="Dakhilaa"> Dakhilaa</a>
-    <a class="cta" href="app.html">Free Mock Test</a>
+    <a class="cta" href="app.html?course=crash27">Free Mock Test</a>
   </div>
 </header>
 
@@ -196,6 +196,27 @@
     <div class="formula">Expected rank &asymp; (100 &minus; your percentile) &times; total candidates &divide; 100</div>
     <p>For the total, this tool uses the official JEE Main 2026 figure: <b>15,38,468</b> unique candidates appeared in Paper 1 (B.E./B.Tech) across both sessions. The 2027 number will be known only after the 2027 result, so expect your real rank to shift a little if more or fewer students appear.</p>
 
+    <h2>Percentile to rank table (based on 2026 numbers)</h2>
+    <p>Quick reference using the same formula and 15,38,468 candidates. Use the tool above for your exact percentile.</p>
+    <table>
+      <thead><tr><th>Percentile</th><th>Approximate rank (CRL)</th></tr></thead>
+      <tbody>
+        <tr><td class="num">99.9</td><td class="num">~1,538</td></tr>
+        <tr><td class="num">99.5</td><td class="num">~7,692</td></tr>
+        <tr><td class="num">99</td><td class="num">~15,385</td></tr>
+        <tr><td class="num">98</td><td class="num">~30,769</td></tr>
+        <tr><td class="num">97</td><td class="num">~46,154</td></tr>
+        <tr><td class="num">96</td><td class="num">~61,539</td></tr>
+        <tr><td class="num">95</td><td class="num">~76,923</td></tr>
+        <tr><td class="num">93.41</td><td class="num">~1,01,385</td></tr>
+        <tr><td class="num">90</td><td class="num">~1,53,847</td></tr>
+        <tr><td class="num">85</td><td class="num">~2,30,770</td></tr>
+        <tr><td class="num">80</td><td class="num">~3,07,694</td></tr>
+        <tr><td class="num">75</td><td class="num">~3,84,617</td></tr>
+        <tr><td class="num">70</td><td class="num">~4,61,540</td></tr>
+      </tbody>
+    </table>
+
     <h2>JEE Advanced cut-off (official, JEE Main 2026)</h2>
     <p>Only the top 2,50,182 candidates (category-wise) became eligible for JEE Advanced 2026. These were the qualifying percentiles:</p>
     <table>
@@ -227,10 +248,12 @@
   <div class="end-cta">
     <h3>Know your marks before the real exam</h3>
     <p>Take a full 75-question, 3-hour JEE Main mock free. You get your score and the exact reason behind every lost mark.</p>
-    <a class="btn" href="app.html">Try 2 full mocks free &rarr;</a>
+    <a class="btn" href="app.html?course=crash27">Try 2 full mocks free &rarr;</a>
   </div>
 
   <nav class="related" aria-label="Related articles">
+    <a href="jee-main-score-calculator.html">Free tool: JEE Main Score Calculator &rarr;</a>
+    <a href="jee-main-2027-paper-solutions.html">JEE Main 2027 January Paper Solutions (shift-wise) &rarr;</a>
     <a href="jee-main-marks-vs-percentile.html">JEE Main Marks vs Percentile &rarr;</a>
     <a href="jee-main-percentile-vs-rank.html">JEE Main Percentile vs Rank &rarr;</a>
     <a href="jee-main-normalization-percentile.html">JEE Main Normalization Explained &rarr;</a>
@@ -329,6 +352,15 @@ function byMarks(){
     'predict_by_marks'
   );
 }
+
+// Prefill from ?marks= or ?pct= (links from the score calculator)
+(function(){
+  try {
+    var q = new URLSearchParams(location.search), mk = q.get('marks'), pc = q.get('pct');
+    if (mk !== null && mk !== '' && !isNaN(+mk)){ mode('m'); $('mk').value = mk; byMarks(); }
+    else if (pc !== null && pc !== '' && !isNaN(+pc)){ $('pct').value = pc; byPct(); }
+  } catch(e){}
+})();
 
 ['pct','mk'].forEach(function(id){
   $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter'){ id === 'pct' ? byPct() : byMarks(); } });
