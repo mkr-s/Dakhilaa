@@ -333,7 +333,7 @@ function salesHTML(L){
       '<div class="cr-ben">🔍<b>Stop repeating the same mistakes</b><span>Every wrong option tells you which mistake you made.</span></div>'+
       '<div class="cr-ben">🗓️<b>Never wonder what to study</b><span>A 60-day plan with one mock and three chapters a day.</span></div></div>'+
     '<div class="cr-box"><h4>What you get</h4><div style="display:grid;gap:6px;font-size:14px">'+
-      '<div>✅ 100 full-length JEE Main mocks — 7,500 original questions <span style="color:var(--dim)">('+((L.ids||[]).length||60)+' live now, the rest unlock before the exam)</span></div>'+
+      '<div>✅ 100 full-length JEE Main mocks — 7,500 original questions <span style="color:var(--dim)">('+(((L.ids||[]).length>=100)?'all 100 live now':(((L.ids||[]).length||60)+' live now, the rest unlock before the exam'))+')</span></div>'+
       '<div>✅ Score, course rank, estimated percentile &amp; AIR, marks gap to the next rank band</div>'+
       '<div>✅ Mistake-reason analysis, chapter-wise marks lost, time analysis and full solutions</div>'+
       '<div>✅ 60-day study plan · ✅ PYQ chapter weightage (JEE Main 2026, all 19 shifts)</div>'+
