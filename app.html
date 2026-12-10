@@ -2059,13 +2059,13 @@ function mnRenderChap(){
 function mnStartChap(sub,i){
   if(!hasPaid() && i>=MN_FREE_CHAP){ go("settings"); payToast("This chapter test is part of a plan. Choose a plan to unlock all chapter-wise tests.", true); return; }
   var ch=(mnChapters[sub]||[])[i]; if(!ch) return;
-  var qs=ch.qs.map(function(q){ return {img:MN_DIR+q.img, sol:MN_DIR+q.sol, subject:sub, topic:ch.topic, qno:q.qno, answer:(q.answer||""), type:(q.type||"single")}; });
+  var qs=ch.qs.map(function(q){ return {img:MN_DIR+q.img, sol:(q.sol?MN_DIR+q.sol:null), subject:sub, topic:ch.topic, qno:q.qno, answer:(q.answer||""), type:(q.type||"single")}; });
   mnBegin(sub+" · "+ch.topic, qs, false);
 }
 function mnStartMock(i){
   if(!hasPaid() && i>=MN_FREE_MOCK){ go("settings"); payToast("This mock is part of a plan. Choose a plan to unlock all mocks.", true); return; }
   var m=mnMocks[i]; if(!m) return;
-  var qs=m.qs.map(function(q){ return {img:MN_DIR+q.img, sol:MN_DIR+q.sol, subject:q.subject, answer:q.answer}; });
+  var qs=m.qs.map(function(q){ return {img:MN_DIR+q.img, sol:(q.sol?MN_DIR+q.sol:null), subject:q.subject, answer:q.answer}; });
   mnBegin(m.title, qs, true);
 }
 function mnBegin(name, qs, isMock){
@@ -2104,10 +2104,10 @@ function mnGoto(i){ if(!mnS||i<0||i>=mnS.qs.length) return; mnS.cur=i; var q=mnS
   document.getElementById("mn_imgwrap").innerHTML='<img src="'+q.img+'" alt="Question '+(i+1)+'">';
   mnRenderOpts(); mnRenderConf(); mnUpdMarkBtn();
   var sb=document.getElementById("mn_solbox"), rb=document.getElementById("mn_revealBtn");
-  if(!q.sol){ rb.style.display="none"; sb.classList.add("hidden"); document.getElementById("mn_solwrap").innerHTML=""; }
+  if(!q.sol&&!q.answer){ rb.style.display="none"; sb.classList.add("hidden"); document.getElementById("mn_solwrap").innerHTML=""; }
   else { rb.style.display="";
-    if(mnS.seen[i]){ document.getElementById("mn_solwrap").innerHTML='<img src="'+q.sol+'" alt="solution">'; sb.classList.remove("hidden"); rb.textContent="Solution shown"; rb.disabled=true; }
-    else { sb.classList.add("hidden"); document.getElementById("mn_solwrap").innerHTML=""; rb.textContent="Check Answer & View Solution"; rb.disabled=false; } }
+    if(mnS.seen[i]){ document.getElementById("mn_solwrap").innerHTML=mnSolHtml(q); sb.classList.remove("hidden"); rb.textContent=q.sol?"Solution shown":"Answer shown"; rb.disabled=true; }
+    else { sb.classList.add("hidden"); document.getElementById("mn_solwrap").innerHTML=""; rb.textContent=q.sol?"Check Answer & View Solution":"Check Answer"; rb.disabled=false; } }
   mnPaint(); window.scrollTo(0,0);
 }
 function mnRenderOpts(){ var el=document.getElementById("mn_ans"); var q=mnS.qs[mnS.cur]; var pick=mnS.picks[mnS.cur];
@@ -2129,10 +2129,12 @@ function mnRenderConf(){
     '<button class="mn-conf-btn'+(c==="guess"?" on guess":"")+'" onclick="mnSetConf(\'guess\')">🤔 Not sure</button>';
 }
 function mnSetConf(v){ mnS.conf[mnS.cur]=(mnS.conf[mnS.cur]===v?null:v); mnRenderConf(); }
+function mnSolHtml(q){ if(q.sol) return '<img src="'+q.sol+'" alt="solution">';
+  return '<div style="padding:12px 14px;font-size:16px;line-height:1.5"><b>Correct answer: '+String(q.answer==null?"":q.answer).replace(/[<>&"]/g,"")+'</b></div>'; }
 function mnReveal(){ var i=mnS.cur, q=mnS.qs[i]; mnS.seen[i]=true;
-  document.getElementById("mn_solwrap").innerHTML='<img src="'+q.sol+'" alt="solution">';
+  document.getElementById("mn_solwrap").innerHTML=mnSolHtml(q);
   document.getElementById("mn_solbox").classList.remove("hidden");
-  var rb=document.getElementById("mn_revealBtn"); rb.textContent="Solution shown"; rb.disabled=true;
+  var rb=document.getElementById("mn_revealBtn"); rb.textContent=q.sol?"Solution shown":"Answer shown"; rb.disabled=true;
   mnPaint(); document.getElementById("mn_solbox").scrollIntoView({behavior:"smooth",block:"nearest"}); }
 function mnNext(){ if(mnS.cur<mnS.qs.length-1) mnGoto(mnS.cur+1); else mnFinish(); }
 function mnPrev(){ if(mnS.cur>0) mnGoto(mnS.cur-1); }
@@ -2421,7 +2423,7 @@ function liveInfo(){
 function liveWeekIndex(openMs){ return Math.floor(openMs/(7*86400000)); }
 function livePaper(cat, openMs, cb){
   if(cat==="11"){ mn11Ensure(function(){ var list=mn11Mocks||[]; if(!list.length){ cb(null); return; } var m=list[liveWeekIndex(openMs)%list.length]; cb({ title:m.title, qs:m.qs.map(function(q){ return {img:MN11_DIR+q.img, subject:q.subject, type:q.type, answer:q.answer, sol:q.sol?MN11_DIR+q.sol:null}; }) }); }); }
-  else { mnEnsure(function(){ var list=mnMocks||[]; if(!list.length){ cb(null); return; } var m=list[liveWeekIndex(openMs)%list.length]; cb({ title:m.title, qs:m.qs.map(function(q){ return {img:MN_DIR+q.img, sol:MN_DIR+q.sol, subject:q.subject, answer:q.answer}; }) }); }); }
+  else { mnEnsure(function(){ var list=mnMocks||[]; if(!list.length){ cb(null); return; } var m=list[liveWeekIndex(openMs)%list.length]; cb({ title:m.title, qs:m.qs.map(function(q){ return {img:MN_DIR+q.img, sol:(q.sol?MN_DIR+q.sol:null), subject:q.subject, answer:q.answer}; }) }); }); }
 }
 function liveGetEntry(weekId,cat,cb){
   if(!(USE_FIREBASE&&fbDB&&currentUser)){ cb(null); return; }
