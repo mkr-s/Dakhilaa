@@ -1813,7 +1813,7 @@ function renderMocks(){
 /* ---------- tests ---------- */
 function subjPick(el){ var c=el.parentElement.querySelectorAll(".chip"); for(var i=0;i<c.length;i++) c[i].classList.remove("active"); el.classList.add("active"); subjTestPick=el.getAttribute("data-st"); }
 function pickBalanced(perSubject){ var out=[]; SUBJECTS.forEach(function(su){ var pool=allQuestions.filter(function(q){ return q.subject===su; }); out=out.concat(shuffle(pool.slice()).slice(0,perSubject)); }); return shuffle(out); }
-var FREE_DIAG_PER_MONTH=5, DIAG_QS=10;
+var FREE_DIAG_PER_MONTH=5, DIAG_QS=15;
 function curMonth(){ return new Date().toISOString().slice(0,7); }
 function diagUsed(){ var p=currentProfile; if(!p) return 0; if(p.diagMonth!==curMonth()){ p.diagMonth=curMonth(); p.diagCount=0; } return p.diagCount||0; }
 function diagLeft(){ return Math.max(0, FREE_DIAG_PER_MONTH - diagUsed()); }
@@ -1824,7 +1824,7 @@ function recordDiag(){
   if(USE_FIREBASE && fbDB && currentUser){ fbDB.collection("users").doc(currentUser).set({ diagMonth:p.diagMonth, diagCount:p.diagCount },{merge:true}).catch(function(e){ console.error(e); }); }
   else { persistDB(); }
 }
-function pickDiag(){ var per={Physics:4,Chemistry:3,Mathematics:3}; var out=[]; SUBJECTS.forEach(function(s){ var pool=cvOnly(allQuestions.filter(function(q){ return q.subject===s; }),per[s]); out=out.concat(shuffle(pool.slice()).slice(0,per[s])); }); return shuffle(out).slice(0,DIAG_QS); }
+function pickDiag(){ var per={Physics:5,Chemistry:5,Mathematics:5}; var out=[]; SUBJECTS.forEach(function(s){ var pool=cvOnly(allQuestions.filter(function(q){ return q.subject===s; }),per[s]); out=out.concat(shuffle(pool.slice()).slice(0,per[s])); }); return shuffle(out).slice(0,DIAG_QS); }
 function startDiagnostic(){
   if(!hasPaid()){
     if(diagUsed()>=FREE_DIAG_PER_MONTH){ openPricingModal("You've used all "+FREE_DIAG_PER_MONTH+" free diagnostics this month. Upgrade for unlimited diagnostics and full access."); return; }
@@ -3261,9 +3261,17 @@ function renderPracticeResult(correct, total, score, qs, ans){
   renderReview(qs, ans);
 }
 function ringColor(p){ return p>=70?"var(--green)":(p>=40?"var(--amber)":"var(--orange)"); }
+/* Diagnostic answer key: free users see the correct answer for the first DIAG_FREE_REVIEW questions only */
+var DIAG_FREE_REVIEW=3;
+function diagKeyLocked(isDiag,i){ try{ return !!isDiag && !hasPaid() && i>=DIAG_FREE_REVIEW; }catch(e){ return false; } }
+function diagLockTag(){ return '<span style="color:var(--dim)">🔒 locked</span>'; }
+function diagUnlockBanner(n){ return '<div style="margin:6px 0 14px;padding:14px 16px;border-radius:12px;background:rgba(249,115,22,.10);border:1px solid rgba(249,115,22,.35);text-align:center"><div style="font-weight:700;margin-bottom:4px">🔒 Correct answers for the other '+n+' questions are locked</div><div style="color:var(--muted);font-size:13.5px;margin-bottom:10px">You can still see which ones you got wrong. Choose a plan to see the right answer for every question.</div><button class="btn" onclick="openPricingModal(\'Unlock the full answer key for every diagnostic, plus all mocks and the question bank.\')">Unlock full answer key</button></div>'; }
 function renderReview(qs, ans){
   var rv=document.getElementById("r_review"); rv.innerHTML="";
+  var _isDiag=(testState&&testState.mode==="diagnostic");
   qs.forEach(function(q,i){ var ua=ans[i], ok=ua===q.correct;
+    var _lk=diagKeyLocked(_isDiag,i);
+    if(_lk && i===DIAG_FREE_REVIEW){ var _b=document.createElement("div"); _b.innerHTML=diagUnlockBanner(qs.length-DIAG_FREE_REVIEW); rv.appendChild(_b); }
     var item=document.createElement("div"); item.className="review-item";
     var qbody, uaTxt, corrTxt;
     if(q.stem!=null && q.opts){
@@ -3273,7 +3281,7 @@ function renderReview(qs, ans){
       qbody='<img src="'+q.img+'" alt="q" loading="lazy">';
       uaTxt=(ua===null)?"Not answered":("Option "+(ua+1)); corrTxt="Option "+(q.correct+1);
     }
-    item.innerHTML='<div class="rhead"><span>Q'+(i+1)+' · '+q.subject+'</span><span class="badge2 '+(ok?'correct">Correct':'wrong">Wrong')+'</span></div>'+qbody+'<div class="ans-line">Your answer: <span class="'+(ok?'g':'r')+'">'+uaTxt+'</span> &nbsp;·&nbsp; Correct: <span class="g">'+corrTxt+'</span></div>';
+    item.innerHTML='<div class="rhead"><span>Q'+(i+1)+' · '+q.subject+'</span><span class="badge2 '+(ok?'correct">Correct':'wrong">Wrong')+'</span></div>'+qbody+'<div class="ans-line">Your answer: <span class="'+(ok?'g':'r')+'">'+uaTxt+'</span> &nbsp;·&nbsp; Correct: '+(_lk?diagLockTag():'<span class="g">'+corrTxt+'</span>')+'</div>';
     rv.appendChild(item); if(q.stem!=null) kRender(item); });
 }
 
@@ -3380,14 +3388,16 @@ function openSavedReview(idx){
   srBackSec="mytests"; var _bb=document.getElementById("sr_backBtn"); if(_bb) _bb.textContent="← Back to My Tests";
   document.getElementById("sr_title").textContent=e.type+" — your answers";
   document.getElementById("sr_sub").textContent=fmtDate(e.date)+" · "+e.correct+"/"+e.total+" correct"+(e.marks!=null?(" · "+e.marks+" marks"):"");
+  var _sDiag=(e.type==="Diagnostic"), _sLk=false;
   document.getElementById("sr_review").innerHTML=e.review.map(function(q,i){
-    var ok, youTxt, corrTxt;
+    var ok, youTxt, corrTxt, _lk=diagKeyLocked(_sDiag,i), _pre="";
+    if(_lk && !_sLk){ _sLk=true; _pre=diagUnlockBanner(e.review.length-DIAG_FREE_REVIEW); }
     if(q.opt){ ok=(q.you!=null&&q.you===q.corr); youTxt=(q.you==null)?"—":("Option "+(q.you+1)); corrTxt="Option "+(q.corr+1); }
     else { ok=(q.you!=null&&String(q.you)===String(q.corr)); youTxt=(q.you==null)?"—":String(q.you); corrTxt=String(q.corr); }
     var cls=(q.you==null)?"zero":(ok?"pos":"neg"); var mk=(q.you==null)?"0":(ok?"+4":(q.type==="numerical"?"0":"−1"));
     var sol=q.sol?('<details class="adv-sol"><summary>Show detailed solution</summary><img src="'+q.sol+'" alt="solution" loading="lazy"></details>'):'';
-    return '<div class="adv-rq"><div class="rqtop"><span>'+(q.sub||"")+' · Q'+(i+1)+'</span><span class="mk '+cls+'">'+mk+'</span></div><img src="'+q.img+'" alt="" loading="lazy">'+
-      '<div class="rqans">Your answer: <span class="'+(ok?"ok":(q.you==null?"":"bad"))+'">'+youTxt+'</span> &nbsp;·&nbsp; Correct: <span class="yr">'+corrTxt+'</span></div>'+sol+'</div>';
+    return _pre+'<div class="adv-rq"><div class="rqtop"><span>'+(q.sub||"")+' · Q'+(i+1)+'</span><span class="mk '+cls+'">'+mk+'</span></div><img src="'+q.img+'" alt="" loading="lazy">'+
+      '<div class="rqans">Your answer: <span class="'+(ok?"ok":(q.you==null?"":"bad"))+'">'+youTxt+'</span> &nbsp;·&nbsp; Correct: '+(_lk?diagLockTag():'<span class="yr">'+corrTxt+'</span>')+'</div>'+(_lk?'':sol)+'</div>';
   }).join("");
   view("savedReviewScreen");
 }
