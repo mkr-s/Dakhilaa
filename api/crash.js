@@ -26,8 +26,9 @@ var OWNER_PHONE = "+919599105264";   // same owner as firestore.rules
 var DURATION_MS = 180 * 60 * 1000;
 var GRACE_MS = 5 * 60 * 1000;
 var FREE_MOCKS = ["m01", "m02"]; // free for every logged-in student, even without buying
-// Course access ends automatically at 31 Jan 2027, 11:59:59 PM IST (= 18:29:59 UTC).
-var VALID_UNTIL = Date.UTC(2027, 0, 31, 18, 29, 59);
+// Course access ends automatically at 10 Apr 2027, 11:59:59 PM IST (= 18:29:59 UTC).
+// Extended from 31 Jan 2027 to cover Session 2; applies to every buyer, old and new.
+var VALID_UNTIL = Date.UTC(2027, 3, 10, 18, 29, 59);
 var HIST_MIN = -75, HIST_LEN = 376;
 
 function send(res, code, obj) { res.status(code).json(obj); }
@@ -134,7 +135,7 @@ module.exports = async function (req, res) {
     }
 
     if (body.action === "content") {
-      if (!enrolled) return send(res, 403, { error: (bought && expired) ? "The Crash Course ended on 31 January 2027." : "Join the Crash Course to read the notes and lessons.", needEnroll: !bought });
+      if (!enrolled) return send(res, 403, { error: (bought && expired) ? "The Crash Course ended on 10 April 2027." : "Join the Crash Course to read the notes and lessons.", needEnroll: !bought });
       var cid = String(body.id || "");
       if (!/^(lessons|notes_(physics|chemistry|mathematics))$/.test(cid)) return send(res, 400, { error: "Unknown content." });
       var cd = await db.collection("crash_content").doc(cid).get();
@@ -143,7 +144,7 @@ module.exports = async function (req, res) {
     }
 
     if (!mock) return send(res, 400, { error: "Missing mock." });
-    if (!isOwner && bought && expired) return send(res, 403, { error: "The Crash Course ended on 31 January 2027.", expired: true });
+    if (!isOwner && bought && expired) return send(res, 403, { error: "The Crash Course ended on 10 April 2027.", expired: true });
     if (!enrolled && FREE_MOCKS.indexOf(mock) < 0) return send(res, 403, { error: "Join the Crash Course to unlock this mock.", needEnroll: true });
 
     if (body.action === "start") {

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Dakhilaa — JEE Main January 2027 Crash Course (₹999, valid till 31 Jan 2027)
+   Dakhilaa — JEE Main 2027 Crash Course (₹999, valid till 10 Apr 2027)
    Loaded by app.html BEFORE the main app script. Uses the app's globals
    (currentProfile, currentUser, USE_FIREBASE, fbAuth, fbDB, view, go, payToast,
    isOwnerUser) only at call time.
@@ -8,8 +8,8 @@
    ===================================================================== */
 (function(){
 var CR = window.CR = {
-  key:"crash27", name:"JEE Main Jan 2027 Crash Course", price:"₹999", amount:99900,
-  validUntil: Date.UTC(2027,0,31,18,29,59),   // 31 Jan 2027, 11:59:59 PM IST
+  key:"crash27", name:"JEE Main 2027 Crash Course", price:"₹999", amount:99900,
+  validUntil: Date.UTC(2027,3,10,18,29,59),   // 10 Apr 2027, 11:59:59 PM IST (covers Session 2)
   examFirstDay: "2027-01-20",
   list:null, tab:"mocks", wsub:"Physics", x:null, res:null, rfilter:"all", busy:false
 };
@@ -134,9 +134,9 @@ function renderDash(){
   var nx=nextMock(), P=window.CRASH_PLAN, ti=todayIndex(), today=(P && ti>=0 && ti<P.days.length)?P.days[ti]:null;
   var h='<div class="cr-wrap">';
   if(window.CRASH_DEMO) h+='<div class="gate-banner" style="border-radius:12px">👀 Preview mode — sample data, nothing is saved.</div>';
-  h+='<div class="cr-hero"><div class="cr-hero-in"><div><span class="cr-tag">🔥 JEE Main · January 2027 · Crash Course</span>'+
+  h+='<div class="cr-hero"><div class="cr-hero-in"><div><span class="cr-tag">🔥 JEE Main 2027 · Session 1 &amp; 2 · Crash Course</span>'+
      '<h2>'+(today?('Day '+today.d+' of 60 — '+dayTitle(today)):(ti<0?'Your 60-day plan starts on 21 Nov':'Plan complete — exam time. You\'ve got this.'))+'</h2>'+
-     '<p>'+(dExam>0?('<span class="cr-days">'+dExam+' days</span> to the first JEE Main paper (20 Jan, as per NTA). '):'')+'Access till <b>31 Jan 2027</b>'+(dEnd>0?(' · '+dEnd+' days left'):'')+'.</p></div>'+
+     '<p>'+(dExam>0?('<span class="cr-days">'+dExam+' days</span> to the first JEE Main paper (20 Jan, as per NTA). '):'')+'Access till <b>10 Apr 2027</b> (Session 1 + Session 2)'+(dEnd>0?(' · '+dEnd+' days left'):'')+'.</p></div>'+
      '<div class="cr-ring"><svg viewBox="0 0 116 116"><circle cx="58" cy="58" r="48" fill="none" stroke="#1b2333" stroke-width="10"/><circle cx="58" cy="58" r="48" fill="none" stroke="#f97316" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-frac))+'"/></svg><div class="t"><div><b>'+done+'</b><span>of 100 mocks</span></div></div></div></div></div>';
   h+='<div class="cr-stats">'+
      stat("Mocks taken",done,ids.length+" live now")+
@@ -323,10 +323,10 @@ function freeHTML(L){
   return h+'</div><p style="color:var(--muted);font-size:13px;margin-top:10px">Like it? The other '+(100-ids.length)+' mocks unlock when you join.</p></div>';
 }
 function salesHTML(L){
-  if(L.bought && L.expired) return '<div class="coming"><div class="ic">🏁</div><b>The JEE Main Jan 2027 Crash Course ended on 31 January 2027.</b><p style="margin-top:6px">Thank you for preparing with Dakhilaa. All the best for your results!</p></div>';
+  if(L.bought && L.expired) return '<div class="coming"><div class="ic">🏁</div><b>The JEE Main 2027 Crash Course ended on 10 April 2027.</b><p style="margin-top:6px">Thank you for preparing with Dakhilaa. All the best for your results!</p></div>';
   var closed=Date.now()>CR.validUntil;
   return '<div class="cr-sales">'+
-    '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main January 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
+    '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
     freeHTML(L)+
     '<div class="cr-bens">'+
       '<div class="cr-ben">🎯<b>The real paper stops scaring you</b><span>Same pattern, same clock, same pressure — 100 times.</span></div>'+
@@ -338,7 +338,7 @@ function salesHTML(L){
       '<div>✅ Mistake-reason analysis, chapter-wise marks lost, time analysis and full solutions</div>'+
       '<div>✅ 60-day study plan · ✅ PYQ chapter weightage (JEE Main 2026, all 19 shifts)</div>'+
       '<div>✅ Short notes &amp; formula sheets for all 67 chapters · ✅ 8 exam strategy lessons</div></div></div>'+
-    '<div class="cr-buy"><div><div class="amt">'+CR.price+' <small>one-time</small></div><div style="color:var(--muted);font-size:13px">Access till 31 January 2027, 11:59 PM — then the course closes automatically.</div></div>'+
+    '<div class="cr-buy"><div><div class="amt">'+CR.price+' <small>one-time</small></div><div style="color:var(--muted);font-size:13px">Access till 10 April 2027, 11:59 PM (covers Session 1 and Session 2) — then the course closes automatically.</div></div>'+
       (closed?'<button class="btn" disabled>Enrolment closed</button>':'<button class="btn" style="padding:14px 26px" onclick="crashBuy()">Join the Crash Course →</button>')+'</div></div>';
 }
 
@@ -434,7 +434,7 @@ function wmHTML(){
 }
 function buildExam(){
   var X=CR.x, p=(typeof currentProfile!=="undefined" && currentProfile)||{};
-  $("crashScreen").innerHTML='<div class="cx"><div class="cx-top"><div><div class="tt">'+esc(X.title)+' · JEE Main (Jan 2027) Crash Course</div><div class="who">Candidate: '+esc(p.name||"Student")+'</div></div><div class="cx-timer" id="cxTimer">--:--</div></div>'+
+  $("crashScreen").innerHTML='<div class="cx"><div class="cx-top"><div><div class="tt">'+esc(X.title)+' · JEE Main 2027 Crash Course</div><div class="who">Candidate: '+esc(p.name||"Student")+'</div></div><div class="cx-timer" id="cxTimer">--:--</div></div>'+
     '<div class="cx-subs" id="cxSubs"></div><div class="cx-body"><div class="cx-main" id="cxMain"></div>'+
     '<div class="cx-side"><div class="cx-lg"><span><i class="st-nv"></i>Not visited</span><span><i class="st-na"></i>Not answered</span><span><i class="st-a"></i>Answered</span><span><i class="st-m" style="border-radius:50%"></i>Marked</span><span style="grid-column:1/-1"><i class="st-am" style="border-radius:50%"></i>Answered &amp; marked</span></div>'+
     '<h5 id="cxPalH">Physics</h5><div class="cx-pal" id="cxPal"></div><div class="cx-cnt" id="cxCnt"></div>'+
@@ -623,8 +623,8 @@ window.crashOverviewCard=function(){
   ensureDom(); var ov=$("sec-overview"); if(!ov) return;
   var c=$("crOvCard"); if(!c){ c=document.createElement("div"); c.id="crOvCard"; c.style.marginBottom="18px"; ov.insertBefore(c, ov.firstChild); }
   load(false).then(function(L){
-    if(L.enrolled){ var nx=nextMock(); c.innerHTML='<div class="cr-next"><div><h3>🔥 Crash Course'+(nx?' — next: Mock '+mnum(nx.id):'')+'</h3><p>'+Object.keys(L.attempts||{}).length+' of 100 mocks done · access till 31 Jan 2027</p></div><button class="btn" onclick="go(\'crash\')">Open →</button></div>'; }
-    else if(!(L.bought&&L.expired) && Date.now()<CR.validUntil){ var fr=(L.free||[]).filter(function(id){ return (L.ids||[]).indexOf(id)>=0; }).length; c.innerHTML='<div class="cr-next"><div><h3>🔥 New: JEE Main Jan 2027 Crash Course</h3><p>'+(fr?('🎁 '+fr+' full mocks FREE — try now · '):'')+'100 full mocks · mistake-reason analysis · 60-day plan — '+CR.price+', till 31 Jan 2027</p></div><button class="btn" onclick="go(\'crash\')">'+(fr?'Try free →':'See it →')+'</button></div>'; }
+    if(L.enrolled){ var nx=nextMock(); c.innerHTML='<div class="cr-next"><div><h3>🔥 Crash Course'+(nx?' — next: Mock '+mnum(nx.id):'')+'</h3><p>'+Object.keys(L.attempts||{}).length+' of 100 mocks done · access till 10 Apr 2027</p></div><button class="btn" onclick="go(\'crash\')">Open →</button></div>'; }
+    else if(!(L.bought&&L.expired) && Date.now()<CR.validUntil){ var fr=(L.free||[]).filter(function(id){ return (L.ids||[]).indexOf(id)>=0; }).length; c.innerHTML='<div class="cr-next"><div><h3>🔥 New: JEE Main 2027 Crash Course</h3><p>'+(fr?('🎁 '+fr+' full mocks FREE — try now · '):'')+'100 full mocks · mistake-reason analysis · 60-day plan — '+CR.price+', till 10 Apr 2027</p></div><button class="btn" onclick="go(\'crash\')">'+(fr?'Try free →':'See it →')+'</button></div>'; }
     else c.innerHTML="";
   }).catch(function(){ c.innerHTML=""; });
 };

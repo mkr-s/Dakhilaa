@@ -1548,7 +1548,7 @@ function dkCheckout(planKey, title, listPaise, onPay){
   if(!m){ onPay(""); return; }
   CK={ plan:planKey, list:listPaise, applied:"", onPay:onPay, busy:false };
   document.getElementById("ck_title").textContent=title;
-  document.getElementById("ck_sub").textContent=planKey==="crash27"?"One-time payment · access till 31 Jan 2027":"Yearly plan · full access";
+  document.getElementById("ck_sub").textContent=planKey==="crash27"?"One-time payment · access till 10 Apr 2027":"Yearly plan · full access";
   var def=getRef(); if(!def){ try{ def=(localStorage.getItem("dk_coupon")||"").toUpperCase(); }catch(e){} }
   document.getElementById("ck_code").value=def||"";
   dkShowPrice(listPaise, 0); dkNote("", "");
@@ -3599,7 +3599,7 @@ function submitRate(){
 function initApp(){
   loadDB(); initPredictor(); captureRef(); captureInv(); applyAuthMode();
   try{ var up=new URLSearchParams(location.search).get("plan"); if(up && PLANS[up]) pendingPlan=up; }catch(e){}
-  try{ if(new URLSearchParams(location.search).get("course")==="crash27"){ window.pendingCourse=true; var _cn=document.getElementById("auth_note"); if(_cn){ _cn.textContent="Log in or create your account to join the JEE Main Jan 2027 Crash Course (₹999)."; _cn.classList.remove("hidden"); } } }catch(e){}
+  try{ if(new URLSearchParams(location.search).get("course")==="crash27"){ window.pendingCourse=true; var _cn=document.getElementById("auth_note"); if(_cn){ _cn.textContent="Log in or create your account to join the JEE Main 2027 Crash Course (₹999)."; _cn.classList.remove("hidden"); } } }catch(e){}
   fetch("questions.json").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); })
     .then(function(data){
       allQuestions=data;
