@@ -18,6 +18,9 @@ var CRASH_VALID_UNTIL = Date.UTC(2027, 3, 10, 18, 29, 59);
 // tampered with. The website only reveals FRIEND200 after a student's referral is
 // verified. MIN_AMOUNT is a floor so a coupon can never make the price absurdly low.
 var COUPONS = { FRIEND200: 20000 }; // Rs 200 off
+// Public percentage codes (no partner, no commission). JEE27 = 10% off any plan,
+// printed on Dakhilaa's PDFs, QR codes and posts.
+var PERCENT_COUPONS = { JEE27: 0.10 };
 var MIN_AMOUNT = 49900;             // never charge below Rs 499
 
 // Influencer / partner coupons (e.g. RAHUL10): 10% off for the student, 20% commission
@@ -59,6 +62,11 @@ module.exports = async function (req, res) {
   if (code && COUPONS[code]) {
     discount = COUPONS[code];
     amount = Math.max(plan.amount - discount, MIN_AMOUNT);
+    couponCode = code;
+  } else if (code && PERCENT_COUPONS[code]) {
+    // Rounded to whole rupees, e.g. Rs 999 -> Rs 899.
+    amount = Math.max(Math.round(plan.amount * (1 - PERCENT_COUPONS[code]) / 100) * 100, MIN_AMOUNT);
+    discount = plan.amount - amount;
     couponCode = code;
   } else if (code) {
     var pc = null;

@@ -1581,7 +1581,7 @@ function dkApplyCoupon(){
     if(d && d.valid){
       CK.applied=d.coupon; dkShowPrice(d.amount, d.discount);
       dkNote("✓ Code "+d.coupon+" applied","ok");
-      if(d.coupon!=="FRIEND200"){ try{ localStorage.setItem("dakhilaaRef", d.coupon); }catch(e){} }
+      if(d.coupon!=="FRIEND200" && d.coupon!=="JEE27"){ try{ localStorage.setItem("dakhilaaRef", d.coupon); }catch(e){} }
       return true;
     }
     CK.applied=""; dkShowPrice(CK.list,0); dkNote((d&&d.message)||"This code is not valid.","err");

@@ -249,6 +249,10 @@
     <div class="tab" id="atab_payouts" onclick="adminTab('payouts')">Sales &amp; Payouts</div>
   </div>
   <p class="hint" style="margin:-8px 0 16px">Approve a partner, then give them a coupon code (e.g. RAHUL10) and click <b>Save code</b>. Students get 10% off with it; the partner's 20% commission is recorded automatically after each payment.</p>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 18px">
+    <button class="btn sm" style="width:auto" id="expBtn" onclick="exportStudents()">&#11015; Download students (Excel)</button>
+    <span class="hint" id="expNote" style="margin:0">Every signed-up student: contact, signup date, purchases, mocks and scores.</span>
+  </div>
   <div id="adminList"><div class="spin">Loading…</div></div>
 </div>
 
@@ -537,6 +541,51 @@ function legacyCopy(txt,ok){ var ta=document.createElement("textarea"); ta.value
 /* ---------- admin ---------- */
 var adminCache=null, adminMode="pending";
 function openAdmin(){ show("adminView"); adminTab("pending"); }
+
+/* ---------- Owner: download every signed-up student as an Excel file ---------- */
+function loadXLSX(){
+  return new Promise(function(ok,bad){
+    if(window.XLSX) return ok(window.XLSX);
+    var sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    sc.onload=function(){ ok(window.XLSX); }; sc.onerror=function(){ bad(new Error("Could not load the Excel library.")); };
+    document.head.appendChild(sc);
+  });
+}
+function exportStudents(){
+  var b=document.getElementById("expBtn"), note=document.getElementById("expNote");
+  if(!(FB_OK && fbAuth && fbAuth.currentUser)){ toast("Please log in again.",true); return; }
+  b.disabled=true; note.textContent="Preparing…";
+  fbAuth.currentUser.getIdToken().then(function(t){
+    return fetch("/api/admin-export",{method:"POST",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:"{}"});
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.error||"Export failed."); return j; }); })
+  .then(function(d){
+    return loadXLSX().then(function(X){
+      var rows=d.rows||[], wb=X.utils.book_new();
+      var now=Date.now(), wk=0, crash=0, plan=0, mocked=0;
+      rows.forEach(function(r){
+        var t=Date.parse((r["Signed up (IST)"]||"").replace(" ","T")+":00+05:30");
+        if(t && now-t<=7*864e5) wk++;
+        if(r["Crash course bought"]==="Yes") crash++;
+        if(r["Yearly plan"]) plan++;
+        if(r["Crash mocks done"]>0) mocked++;
+      });
+      var sum=[["Dakhilaa students report"],["Generated (IST)",d.generated],[],
+        ["Total signed-up students",rows.length],["Signed up in last 7 days",wk],
+        ["Bought crash course",crash],["Have a yearly plan",plan],["Took at least one crash mock",mocked]];
+      var s1=X.utils.aoa_to_sheet(sum); s1["!cols"]=[{wch:32},{wch:20}];
+      X.utils.book_append_sheet(wb,s1,"Summary");
+      var s2=X.utils.json_to_sheet(rows);
+      s2["!cols"]=Object.keys(rows[0]||{}).map(function(k){ return {wch:Math.max(12,Math.min(30,k.length+4))}; });
+      if(rows.length) s2["!autofilter"]={ref:s2["!ref"]};
+      X.utils.book_append_sheet(wb,s2,"Students");
+      X.writeFile(wb,"Dakhilaa_students_"+(d.generated||"").slice(0,10)+".xlsx");
+      note.textContent=rows.length+" students exported.";
+    });
+  }).catch(function(e){ note.textContent=""; toast(e.message||"Export failed.",true); })
+  .then(function(){ b.disabled=false; });
+}
+
 function adminTab(mode){
   adminMode=mode;
   document.getElementById("atab_pending").classList.toggle("active", mode==="pending");
