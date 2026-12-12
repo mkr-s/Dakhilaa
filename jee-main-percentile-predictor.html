@@ -282,7 +282,7 @@ var CATNAME = { UR:"General (UR)", EWS:"General-EWS", OBC:"OBC-NCL", SC:"SC", ST
 
 // Broad marks bands: Dakhilaa's own planning estimate from past years' trends (NOT official).
 // Each anchor: marks -> [low percentile, high percentile]
-var BANDS = [[75,80,82],[100,88,90],[150,95,96.5],[200,98.5,99],[250,99.5,100]];
+var BANDS = [[60,82,86],[80,88,92],[100,92,96],[120,95.5,97],[150,98,98.6],[180,99.2,99.5],[200,99.6,99.8],[250,99.95,100]];
 
 function $(id){ return document.getElementById(id); }
 function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
@@ -343,7 +343,7 @@ function byMarks(){
   if (isNaN(m) || m < -75 || m > 300){ $('err').textContent = 'Please enter marks between -75 and 300.'; return; }
   var b = bandFor(m);
   if (!b){
-    show('<p class="note">Below about 75 marks the spread between shifts is too wide for even a rough estimate. ' +
+    show('<p class="note">Below about 60 marks the spread between shifts is too wide for even a rough estimate. ' +
          'If you have your percentile from the scorecard, use the first tab for an exact rank calculation.</p>' +
          '<div class="warn">Rough estimate only, not official. Percentile depends on your shift.</div>', 'predict_by_marks_low');
     return;
