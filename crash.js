@@ -11,6 +11,7 @@ var CR = window.CR = {
   key:"crash27", name:"JEE Main 2027 Crash Course", price:"₹999", amount:99900,
   validUntil: Date.UTC(2027,3,10,18,29,59),   // 10 Apr 2027, 11:59:59 PM IST (covers Session 2)
   examFirstDay: "2027-01-20",
+  exam2Day: "2027-04-02",
   list:null, tab:"mocks", wsub:"Physics", x:null, res:null, rfilter:"all", busy:false
 };
 var SUBS=["Physics","Chemistry","Mathematics"];
@@ -114,11 +115,16 @@ window.crashRender=function(){
   load(true).then(renderDash).catch(function(e){ host.innerHTML='<div class="coming"><div class="ic">⚠️</div><b>'+esc(e.message)+'</b><p style="margin-top:8px"><button class="btn" onclick="crashRender()">Try again</button></p></div>'; });
 };
 function attemptsSorted(){ var a=CR.list.attempts||{}; return Object.keys(a).map(function(k){ var o=a[k]; o.mock=k; return o; }).sort(function(x,y){ return x.at-y.at; }); }
-function todayIndex(){ var P=window.CRASH_PLAN; if(!P) return -1; var s=new Date(P.start+"T00:00:00+05:30").getTime(); return Math.floor((Date.now()-s)/86400000); }
+/* Two plans, never shown together: Session 1 (21 Nov - 19 Jan) until 19 Jan; from 20 Jan only the Session 2 plan (29 Jan - 1 Apr). */
+var PLAN2_FROM=Date.UTC(2027,0,19,18,30,0); // 20 Jan 2027, 00:00 IST
+function defaultPlanNo(){ return (window.CRASH_PLAN2 && Date.now()>=PLAN2_FROM)?2:1; }
+function planNo(){ return defaultPlanNo(); }
+function activePlan(){ return planNo()===2?window.CRASH_PLAN2:window.CRASH_PLAN; }
+function todayIndex(P){ P=P||activePlan(); if(!P) return -1; var s=new Date(P.start+"T00:00:00+05:30").getTime(); return Math.floor((Date.now()-s)/86400000); }
 function nextMock(){
   var L=CR.list, ids=L.ids||[], att=L.attempts||{};
   var run=Object.keys(L.running||{}); if(run.length) return {id:run[0], running:true};
-  var P=window.CRASH_PLAN, ti=todayIndex();
+  var P=activePlan(), ti=todayIndex(P);
   if(P){ for(var i=Math.max(0,ti);i<P.days.length;i++){ var dd=P.days[i]; if(dd.type==="mock"){ var id=mid(dd.mock); if(!att[id] && ids.indexOf(id)>=0) return {id:id, day:dd}; } } }
   for(var j=0;j<ids.length;j++){ if(!att[ids[j]]) return {id:ids[j]}; }
   return null;
@@ -131,12 +137,12 @@ function renderDash(){
   var best=done?Math.max.apply(null,at.map(function(a){ return a.marks; })):null;
   var dExam=daysTo(CR.examFirstDay), dEnd=Math.ceil((CR.validUntil-Date.now())/86400000);
   var circ=2*Math.PI*48, frac=done/100;
-  var nx=nextMock(), P=window.CRASH_PLAN, ti=todayIndex(), today=(P && ti>=0 && ti<P.days.length)?P.days[ti]:null;
+  var nx=nextMock(), P=activePlan(), ti=todayIndex(P), today=(P && ti>=0 && ti<P.days.length)?P.days[ti]:null;
   var h='<div class="cr-wrap">';
   if(window.CRASH_DEMO) h+='<div class="gate-banner" style="border-radius:12px">👀 Preview mode — sample data, nothing is saved.</div>';
   h+='<div class="cr-hero"><div class="cr-hero-in"><div><span class="cr-tag">🔥 JEE Main 2027 · Session 1 &amp; 2 · Crash Course</span>'+
-     '<h2>'+(today?('Day '+today.d+' of 60 — '+dayTitle(today)):(ti<0?'Your 60-day plan starts on 21 Nov':'Plan complete — exam time. You\'ve got this.'))+'</h2>'+
-     '<p>'+(dExam>0?('<span class="cr-days">'+dExam+' days</span> to the first JEE Main paper (20 Jan, as per NTA). '):'')+'Access till <b>10 Apr 2027</b> (Session 1 + Session 2)'+(dEnd>0?(' · '+dEnd+' days left'):'')+'.</p></div>'+
+     '<h2>'+(today?((P.session===2?'Session 2 · ':'')+'Day '+today.d+' of '+P.days.length+' — '+dayTitle(today)):(ti<0?(P.session===2?'Your Session 2 plan starts on 29 Jan':'Your 60-day plan starts on 21 Nov'):'Plan complete — exam time. You\'ve got this.'))+'</h2>'+
+     '<p>'+(dExam>0?('<span class="cr-days">'+dExam+' days</span> to the first JEE Main paper (20 Jan, as per NTA). '):(daysTo(CR.exam2Day)>0?('<span class="cr-days">'+daysTo(CR.exam2Day)+' days</span> to JEE Main Session 2 (from 2 Apr, as per NTA). '):''))+'Access till <b>10 Apr 2027</b> (Session 1 + Session 2)'+(dEnd>0?(' · '+dEnd+' days left'):'')+'.</p></div>'+
      '<div class="cr-ring"><svg viewBox="0 0 116 116"><circle cx="58" cy="58" r="48" fill="none" stroke="#1b2333" stroke-width="10"/><circle cx="58" cy="58" r="48" fill="none" stroke="#f97316" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-frac))+'"/></svg><div class="t"><div><b>'+done+'</b><span>of 100 mocks</span></div></div></div></div></div>';
   h+='<div class="cr-stats">'+
      stat("Mocks taken",done,ids.length+" live now")+
@@ -150,12 +156,12 @@ function renderDash(){
   }
   h+='<div class="cr-row2"><div class="cr-box"><h4>Your score trend <small>'+(done?done+' mock'+(done>1?'s':''):'')+'</small></h4>'+(done>=2?spark(at):'<div class="cr-empty">Take two mocks to see your trend line.</div>')+'</div>'+
      '<div class="cr-box"><h4>Why you lose marks <small>all mocks</small></h4>'+mistakeBars(at)+'</div></div>';
-  h+='<div class="cr-tabs">'+tabBtn("mocks","📝 Mocks")+tabBtn("plan","🗓️ 60-day plan")+tabBtn("weight","📊 PYQ weightage")+tabBtn("more","⚡ Notes & strategy")+'</div><div id="crTab"></div>';
+  h+='<div class="cr-tabs">'+tabBtn("mocks","📝 Mocks")+tabBtn("plan","🗓️ Study plan")+tabBtn("weight","📊 PYQ weightage")+tabBtn("more","⚡ Notes & strategy")+'</div><div id="crTab"></div>';
   if(isOwner()) h+=ownerHTML();
   h+='</div>';
   host.innerHTML=h; renderTab();
 }
-function dayTitle(dd){ if(dd.type==="mock") return dd.final?'Final full mock (Mock '+dd.mock+')':'Mock '+dd.mock+' + revision'; if(dd.type==="review") return 'Review day — fix this week\'s mistakes'; if(dd.type==="light") return 'Light revision only'; return 'Rest & exam prep'; }
+function dayTitle(dd){ if(dd.type==="mock") return dd.final?'Final full mock (Mock '+dd.mock+')':'Mock '+dd.mock+' + revision'; if(dd.type==="review") return 'Review day — fix this week\'s mistakes'; if(dd.type==="reset") return 'Session 1 review — no mock today'; if(dd.type==="repair") return 'Chapter repair — no mock today'; if(dd.type==="light") return 'Light revision only'; return 'Rest & exam prep'; }
 function stat(k,v,s){ return '<div class="cr-stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'; }
 function tabBtn(k,l){ return '<button class="cr-tab'+(CR.tab===k?' on':'')+'" onclick="crashTab(\''+k+'\')">'+l+'</button>'; }
 window.crashTab=function(k){ disarm(); CR.tab=k; var b=document.querySelectorAll(".cr-tab"); for(var i=0;i<b.length;i++) b[i].classList.toggle("on", b[i].getAttribute("onclick").indexOf("'"+k+"'")>0); renderTab(); };
@@ -194,16 +200,19 @@ function mocksHTML(){
 window.renderCrTab=renderTab;
 
 /* ---------------- 60-day plan ---------------- */
-function planDone(){ try{ return JSON.parse(localStorage.getItem("crplan_"+uidKey())||"[]"); }catch(e){ return []; } }
+function planKey(){ return (planNo()===2?"crplan2_":"crplan_")+uidKey(); }
+function planDone(){ try{ return JSON.parse(localStorage.getItem(planKey())||"[]"); }catch(e){ return []; } }
 window.crashPlanTick=function(d,el){
   var a=planDone(), i=a.indexOf(d); if(el.checked && i<0) a.push(d); if(!el.checked && i>=0) a.splice(i,1);
-  try{ localStorage.setItem("crplan_"+uidKey(), JSON.stringify(a)); }catch(e){}
-  try{ if(typeof USE_FIREBASE!=="undefined" && USE_FIREBASE && fbDB && currentUser) fbDB.collection("users").doc(currentUser).set({crashPlanDone:a},{merge:true}).catch(function(){}); }catch(e){}
+  try{ localStorage.setItem(planKey(), JSON.stringify(a)); }catch(e){}
+  try{ if(typeof USE_FIREBASE!=="undefined" && USE_FIREBASE && fbDB && currentUser) fbDB.collection("users").doc(currentUser).set(planNo()===2?{crashPlan2Done:a}:{crashPlanDone:a},{merge:true}).catch(function(){}); }catch(e){}
 };
 function planHTML(){
-  var P=window.CRASH_PLAN; if(!P) return '<div class="coming">Plan unavailable.</div>';
-  var ti=todayIndex(), dn=planDone(), at=CR.list.attempts||{}, ids=CR.list.ids||[];
-  var h='<div class="cr-box" style="margin-bottom:12px"><h4>How the plan works</h4><p style="color:var(--muted);font-size:13.5px">One full mock a day at your exam shift time (9 AM or 3 PM), then 60–90 minutes fixing its mistakes, then one high-weightage chapter per subject. Every 7th day is a review day. The last two days are deliberately light. <b style="color:#fde68a">Joined late?</b> Start from today\'s row — don\'t try to clear old days; the mocks you skip become your extra mocks.</p></div>';
+  var P=activePlan(); if(!P) return '<div class="coming">Plan unavailable.</div>';
+  var ti=todayIndex(P), dn=planDone(), pn=planNo(), at=CR.list.attempts||{}, ids=CR.list.ids||[];
+  var h='';
+  if(pn===2) h+='<div class="cr-box" style="margin-bottom:12px"><h4>How the Session 2 plan works</h4><p style="color:var(--muted);font-size:13.5px">63 days, from 29 January to 1 April. Days 1–3 have no mock: you review your Session 1 paper and repair your weakest high-weight chapters. Then one full mock a day at your exam shift time, 60–90 minutes fixing its mistakes, and one chapter per subject to revise. Every 7th day is a review day, and the last two days are light. The plan uses the 50 mocks that were extra in the Session 1 plan, so they are new even if you finished that plan. <b style="color:#fde68a">Joined late?</b> Start from today\'s row — don\'t try to clear old days.</p></div>';
+  else h+='<div class="cr-box" style="margin-bottom:12px"><h4>How the plan works</h4><p style="color:var(--muted);font-size:13.5px">One full mock a day at your exam shift time (9 AM or 3 PM), then 60–90 minutes fixing its mistakes, then one high-weightage chapter per subject. Every 7th day is a review day. The last two days are deliberately light. <b style="color:#fde68a">Joined late?</b> Start from today\'s row — don\'t try to clear old days; the mocks you skip become your extra mocks.</p></div>';
   var weeks={};
   P.days.forEach(function(dd){ var w=Math.ceil(dd.d/7); (weeks[w]=weeks[w]||[]).push(dd); });
   Object.keys(weeks).forEach(function(w){
@@ -216,6 +225,8 @@ function planHTML(){
         body='<b>'+(dd.final?'Final full mock — take it at your exact exam shift time':'Mock '+dd.mock)+'</b> · '+level(dd.mock)[0]+'<br><span style="color:var(--muted)">Then fix every wrong &amp; skipped question. Revise: ⚡ '+esc(dd.rev[0])+' · ✏️ '+esc(dd.rev[1])+' · 📐 '+esc(dd.rev[2])+'</span>';
         act = a ? '<button class="btn btn-outline" style="padding:7px 12px;font-size:12.5px" onclick="crashReview(\''+id+'\')">'+a.marks+'/300 ✓</button>' : (live ? '<button class="btn" style="padding:7px 12px;font-size:12.5px" onclick="crashOpen(\''+id+'\')">Start</button>' : '<span style="font-size:12px;color:var(--dim)">Unlocks soon</span>');
       } else if(dd.type==="review"){ body='<b>Review day — no new mock</b><br><span style="color:var(--muted)">Re-solve every question you got wrong this week without looking at solutions. Check “Why you lose marks” and pick ONE mistake type to fix next week. Revise formula sheets of this week\'s chapters.</span>'; }
+      else if(dd.type==="reset"){ body='<b>Session 1 review — no new mock</b><br><span style="color:var(--muted)">Write down, subject by subject, where your Session 1 paper went wrong: chapters you could not solve, silly mistakes, time. Compare with your mock reports here. Then use the PYQ weightage tab to pick 2 chapters per subject that are both high-weight and weak for you.</span>'; }
+      else if(dd.type==="repair"){ body='<b>Chapter repair — no new mock</b><br><span style="color:var(--muted)">Take the chapters you picked yesterday. Read the short notes, then solve that chapter\'s previous year questions without looking at solutions. Note every formula or idea you had forgotten.</span>'; }
       else if(dd.type==="light"){ body='<b>Light revision only</b><br><span style="color:var(--muted)">Your own mistake list + formula sheets. No new hard questions after 6 PM.</span>'; }
       else { body='<b>Rest &amp; exam prep</b><br><span style="color:var(--muted)">Check admit card, centre route and documents. Sleep early. Your preparation is done.</span>'; }
       h+='<div class="cr-box" style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;'+(isT?'border-color:var(--orange);background:rgba(249,115,22,.07)':'')+'">'+
@@ -224,7 +235,7 @@ function planHTML(){
     });
     h+='</div>';
   });
-  h+='<div class="cr-box" style="margin-top:16px"><h4>Extra mocks <small>for spare time or the days between your plan and your exam</small></h4><p style="color:var(--muted);font-size:13.5px">'+P.extra.map(function(n){ return 'Mock '+n; }).join(" · ")+'</p></div>';
+  h+='<div class="cr-box" style="margin-top:16px"><h4>Extra mocks <small>'+(pn===2?'the mocks from the Session 1 plan — take any you have not done yet':'for spare time or the days between your plan and your exam')+'</small></h4><p style="color:var(--muted);font-size:13.5px">'+P.extra.map(function(n){ return 'Mock '+n; }).join(" · ")+'</p></div>';
   return h;
 }
 
@@ -386,7 +397,7 @@ function verifyBuy(resp){
 }
 function welcome(){
   var m=document.createElement("div"); m.className="cr-modal";
-  m.innerHTML='<div class="in" style="text-align:center"><div style="font-size:44px">🎉</div><h3>You\'re in! Welcome to the Crash Course.</h3><p style="color:var(--muted);margin:8px 0 14px">Your 60-day plan is ready. Start with today\'s mock at your exam shift time, then open its analysis.</p><button class="btn" onclick="this.closest(\'.cr-modal\').remove()">Let\'s start →</button></div>';
+  m.innerHTML='<div class="in" style="text-align:center"><div style="font-size:44px">🎉</div><h3>You\'re in! Welcome to the Crash Course.</h3><p style="color:var(--muted);margin:8px 0 14px">Your study plan is ready. Start with today\'s mock at your exam shift time, then open its analysis.</p><button class="btn" onclick="this.closest(\'.cr-modal\').remove()">Let\'s start →</button></div>';
   document.body.appendChild(m);
 }
 
