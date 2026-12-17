@@ -3599,6 +3599,7 @@ function submitRate(){
 function initApp(){
   loadDB(); initPredictor(); captureRef(); captureInv(); applyAuthMode();
   try{ var up=new URLSearchParams(location.search).get("plan"); if(up && PLANS[up]) pendingPlan=up; }catch(e){}
+  try{ if(new URLSearchParams(location.search).get("go")==="crash"){ var _fn=document.getElementById("auth_note"); if(_fn){ _fn.textContent="🎁 Create your free account to start JEE Main 2027 Mock 1 & Mock 2 — no payment needed."; _fn.classList.remove("hidden"); } } }catch(e){}
   try{ if(new URLSearchParams(location.search).get("course")==="crash27"){ window.pendingCourse=true; var _cn=document.getElementById("auth_note"); if(_cn){ _cn.textContent="Log in or create your account to join the JEE Main 2027 Crash Course (₹999)."; _cn.classList.remove("hidden"); } } }catch(e){}
   fetch("questions.json").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); })
     .then(function(data){

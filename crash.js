@@ -337,8 +337,8 @@ function salesHTML(L){
   if(L.bought && L.expired) return '<div class="coming"><div class="ic">🏁</div><b>The JEE Main 2027 Crash Course ended on 10 April 2027.</b><p style="margin-top:6px">Thank you for preparing with Dakhilaa. All the best for your results!</p></div>';
   var closed=Date.now()>CR.validUntil;
   return '<div class="cr-sales">'+
-    '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
     freeHTML(L)+
+    '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
     '<div class="cr-bens">'+
       '<div class="cr-ben">🎯<b>The real paper stops scaring you</b><span>Same pattern, same clock, same pressure — 100 times.</span></div>'+
       '<div class="cr-ben">🔍<b>Stop repeating the same mistakes</b><span>Every wrong option tells you which mistake you made.</span></div>'+
