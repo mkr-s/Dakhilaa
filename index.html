@@ -625,7 +625,7 @@
   <div class="orb orb-orange" data-parallax="0.10" style="bottom:-80px;right:-50px"></div>
   <div class="wrap">
     <div class="eyebrow">Student Growth</div>
-    <h2 class="section-title">Real Prep, Real Percentile Jumps</h2>
+    <h2 class="section-title">Real Prep, Real Readiness Jumps</h2>
     <p class="section-sub">What focused, weak-area-first practice does to a JEE percentile over a few months.</p>
     <div class="growth-curve reveal" id="growthCurve">
       <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
@@ -637,7 +637,7 @@
         <path class="gc-line" d="M0,135 C120,128 200,110 300,80 C400,50 500,34 600,16" fill="none" stroke="url(#gcLine)" stroke-width="3.5" stroke-linecap="round"/>
         <circle class="gc-dot" cx="600" cy="16" r="6" fill="#f97316"/>
       </svg>
-      <div class="gc-cap"><span>First diagnostic — <b>readiness 41</b></span><span><b>Now 78</b> — months of focused practice</span></div>
+      <div class="gc-cap"><span>First diagnostic — <b>your baseline</b></span><span><b>Every mock</b> — updates your readiness</span></div>
     </div>
     <div class="growth" id="growthGrid"></div>
     <div id="growthEmpty" class="g-disc hidden">Every student's <b>first</b> diagnostic is their baseline. Each mock after that updates their readiness — and once someone jumps far enough, their <b>Before → Now</b> journey is featured here automatically. Take two tests and you could be the first. 🚀</div>
@@ -689,7 +689,7 @@
   <div class="orb orb-purple" data-parallax="0.09" style="bottom:-90px;left:-50px"></div>
   <div class="wrap">
     <div class="eyebrow reveal">Pricing</div>
-    <h2 class="section-title reveal" style="font-size:clamp(21px,3.4vw,30px);max-width:860px;margin:0 auto;line-height:1.35;"><span style="color:var(--orange)">30%</span> of our serious students crack JEE. <span style="color:var(--orange)">65%</span> of droppers who stay 4+ months score <span style="color:var(--orange)">90+</span>. This isn't luck — it's proven strategy.</h2>
+    <h2 class="section-title reveal" style="font-size:clamp(21px,3.4vw,30px);max-width:860px;margin:0 auto;line-height:1.35;">Pick the plan that matches <span style="color:var(--orange)">where you are</span> — 11th, 12th or dropper.</h2>
     <p class="section-sub reveal">Start free. Upgrade any time. All plans are yearly.</p>
     <div class="price-grid">
       <!-- 11th Grade Prep -->
@@ -1131,6 +1131,8 @@ var TM_CONFIG = {
 var tmDB = null;
 try { if(typeof firebase !== "undefined"){ firebase.initializeApp(TM_CONFIG); tmDB = firebase.firestore(); } } catch(e){ tmDB = null; }
 
+/* Hide owner/test entries and email-style names from public reviews & growth cards */
+function isPublicName(n){ n=String(n||"").trim().toLowerCase(); return !!n && n.indexOf("@")<0 && n.indexOf("mukesh")<0; }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function avatarColor(name){ var colors=["#f97316","#8b5cf6","#22c55e","#38bdf8","#f59e0b","#ec4899","#14b8a6"]; var h=0; name=name||"S"; for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))%colors.length; return colors[h]; }
 function stars(n){ n=Math.max(0,Math.min(5,n||0)); var s=""; for(var i=1;i<=5;i++) s+= (i<=n?"★":"☆"); return s; }
@@ -1150,9 +1152,9 @@ function renderTestimonials(list){
 function loadTestimonials(){
   if(!tmDB){ renderTestimonials([]); return; }
   tmDB.collection("feedback").where("approved","==",true).limit(30).get().then(function(snap){
-    var arr=[]; snap.forEach(function(d){ var v=d.data(); if((v.rating||0)>=4) arr.push(v); });
+    var arr=[], seen={}; snap.forEach(function(d){ var v=d.data(); var k=String(v.text||"").trim().toLowerCase(); if((v.rating||0)>=4 && isPublicName(v.name) && !seen[k]){ seen[k]=1; arr.push(v); } });
     arr.sort(function(a,b){ return (b.date||0)-(a.date||0); });
-    renderTestimonials(arr.slice(0,10));
+    renderTestimonials(arr.length>=3 ? arr.slice(0,10) : []);
   }).catch(function(e){ console.warn("testimonials load failed", e); renderTestimonials([]); });
 }
 
@@ -1247,8 +1249,8 @@ function renderGrowth(list){
 function loadGrowth(){
   if(!tmDB){ renderGrowth([]); return; }
   tmDB.collection("growth").orderBy("delta","desc").limit(GROWTH_MAX).get().then(function(snap){
-    var arr=[]; snap.forEach(function(d){ var x=d.data(); if((x.delta||0)>=GROWTH_MIN) arr.push(x); });
-    renderGrowth(arr);
+    var arr=[]; snap.forEach(function(d){ var x=d.data(); if((x.delta||0)>=GROWTH_MIN && isPublicName(x.name)) arr.push(x); });
+    renderGrowth(arr.length>=3 ? arr : []);
   }).catch(function(e){ console.error("growth load", e); renderGrowth([]); });
 }
 loadGrowth();
