@@ -214,5 +214,36 @@ service cloud.firestore {
       allow update, delete: if false; // locked after first submission — one attempt
     }
 
+    // ---------- Instagram cash contest (contest.html) ----------
+    // One entry per student per round (doc id = cid_uid) and one per mobile number
+    // (contest_mobiles/cid_mobile, written in the same batch). createdAt must be the
+    // server's time, so "first 5 correct" can't be faked. Only the owner reads all entries.
+    match /contest_entries/{id} {
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['cid','uid','name','mobile','instagram','cls','answer','method','createdAt'])
+                    && request.resource.data.cid is string && request.resource.data.cid.size() > 0 && request.resource.data.cid.size() < 30
+                    && id == request.resource.data.cid + '_' + request.auth.uid
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+                    && request.resource.data.mobile is string && request.resource.data.mobile.matches('[6-9][0-9]{9}')
+                    && request.resource.data.instagram is string && request.resource.data.instagram.size() > 0 && request.resource.data.instagram.size() <= 30
+                    && request.resource.data.cls in ['Class 11', 'Class 12', 'Dropper']
+                    && request.resource.data.answer is string && request.resource.data.answer.size() > 0 && request.resource.data.answer.size() <= 15
+                    && request.resource.data.method is string && request.resource.data.method.size() <= 400
+                    && getAfter(/databases/$(database)/documents/contest_mobiles/$(request.resource.data.cid + '_' + request.resource.data.mobile)).data.uid == request.auth.uid;
+      allow read: if isOwner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if false; // locked after first submission
+    }
+    match /contest_mobiles/{id} {
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['uid','cid'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.cid is string
+                    && id == request.resource.data.cid + '_' + getAfter(/databases/$(database)/documents/contest_entries/$(request.resource.data.cid + '_' + request.auth.uid)).data.mobile;
+      allow read: if isOwner();
+      allow update, delete: if false;
+    }
+
   }
 }

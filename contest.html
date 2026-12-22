@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faridabad ka next IITian kaun? ₹1,000 cash contest | Dakhilaa</title>
+<meta name="description" content="Ek JEE sawaal solve karo aur answer jama karo. Pehle 5 sahi jawab dene waalon ko ₹1,000 cash. Sirf Faridabad ke JEE aspirants ke liye.">
+<link rel="canonical" href="https://www.dakhilaa.com/contest.html">
+<meta property="og:title" content="Faridabad ka next IITian kaun? ₹1,000 cash">
+<meta property="og:description" content="Ek sawaal. Pehle 5 sahi jawab = ₹1,000 cash har ek ko.">
+<meta property="og:image" content="https://www.dakhilaa.com/og-banner.png">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  :root{ --bg:#0a0e17; --bg-2:#0d1220; --card:#121826; --border:#1e2739; --border-2:#293349;
+    --text:#f8fafc; --muted:#94a3b8; --dim:#64748b; --orange:#f97316; --orange-l:#fb923c; --orange-d:#ea580c;
+    --green:#22c55e; --teal:#2dd4bf; --red:#f87171; }
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3{ font-family:'Sora',-apple-system,"Segoe UI",sans-serif; }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 18px; }
+  header{ border-bottom:1px solid var(--border); }
+  header .wrap{ display:flex; align-items:center; justify-content:space-between; height:60px; max-width:1000px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Sora',sans-serif; font-weight:800; font-size:19px; }
+  .brand img{ width:30px; height:30px; border-radius:8px; }
+  .hlink{ font-size:14px; font-weight:600; color:var(--muted); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:16px; padding:14px 22px; border-radius:12px; border:0; cursor:pointer; font-family:inherit; min-height:48px; }
+  .btn-primary{ background:var(--orange); color:#fff; }
+  .btn-primary:hover{ background:var(--orange-d); }
+  .btn-primary:disabled{ opacity:.6; cursor:wait; }
+  .btn-ghost{ background:#141b2b; color:var(--text); border:1px solid var(--border-2); }
+  .hero{ text-align:center; padding:44px 0 18px; }
+  .tag{ display:inline-block; font-size:12.5px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#fde68a; background:rgba(251,191,36,.12); border:1px solid rgba(251,191,36,.35); padding:6px 12px; border-radius:999px; }
+  .hero h1{ font-size:clamp(32px,7vw,54px); line-height:1.05; letter-spacing:-1px; margin:18px 0 14px; }
+  .hero h1 span{ color:var(--orange-l); }
+  .prize{ display:inline-flex; align-items:center; gap:14px; background:rgba(45,212,191,.12); border:1px solid rgba(45,212,191,.4); border-radius:14px; padding:12px 18px; text-align:left; }
+  .prize b{ font-family:'Sora',sans-serif; font-size:28px; color:var(--teal); white-space:nowrap; }
+  .prize span{ font-size:15px; color:#ccfbf1; font-weight:600; }
+  .clock{ margin-top:16px; color:var(--muted); font-size:15px; }
+  .clock b{ color:#fff; font-variant-numeric:tabular-nums; }
+  .card{ background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; margin-top:18px; }
+  .qhead{ font-size:12.5px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--orange-l); margin-bottom:8px; }
+  .qtext{ font-size:18px; line-height:1.6; }
+  label{ display:block; font-size:14px; font-weight:700; margin:14px 0 6px; }
+  label small{ font-weight:500; color:var(--muted); }
+  input[type=text],input[type=tel],select,textarea{ width:100%; background:#0b1120; color:var(--text); border:1px solid var(--border-2); border-radius:10px; padding:12px 13px; font-size:16px; font-family:inherit; }
+  input:focus,select:focus,textarea:focus{ outline:2px solid var(--orange); outline-offset:1px; }
+  textarea{ min-height:84px; resize:vertical; }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .row{ grid-template-columns:1fr; } }
+  .check{ display:flex; gap:10px; align-items:flex-start; font-weight:500; font-size:14.5px; color:#cbd5e1; margin-top:12px; }
+  .check input{ width:20px; height:20px; margin-top:2px; flex:none; accent-color:var(--orange); }
+  .msg{ margin-top:12px; font-size:15px; min-height:1px; }
+  .msg.err{ color:var(--red); } .msg.ok{ color:#4ade80; }
+  .done{ text-align:center; }
+  .done h2{ font-size:24px; margin-bottom:6px; }
+  .done .t{ color:var(--muted); font-size:15px; }
+  .steps{ display:grid; gap:10px; margin-top:6px; }
+  .step{ display:flex; gap:12px; align-items:flex-start; font-size:15.5px; }
+  .step b.n{ flex:none; width:28px; height:28px; border-radius:50%; background:rgba(249,115,22,.15); color:var(--orange-l); display:grid; place-items:center; font-size:14px; }
+  .rules{ color:var(--muted); font-size:13.5px; }
+  .rules li{ margin:4px 0 4px 18px; }
+  .winners li{ margin:6px 0 6px 20px; font-size:16px; }
+  .hidden{ display:none !important; }
+  .cta{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+  footer{ border-top:1px solid var(--border); margin-top:46px; padding:26px 0; text-align:center; color:var(--dim); font-size:13.5px; }
+  /* admin */
+  .adm table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .adm th,.adm td{ border:1px solid var(--border-2); padding:6px 8px; text-align:left; vertical-align:top; }
+  .adm th{ background:#0b1120; }
+  .adm tr.win td{ background:rgba(34,197,94,.14); }
+  .adm tr.dup td{ color:var(--dim); }
+  .adm .scroll{ overflow-x:auto; margin-top:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="logo.png" alt="">Dakhilaa</a>
+    <a class="hlink" href="course.html">JEE Main 2027 mocks →</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="tag" id="c_sub">JEE Main 2027 · Contest</span>
+    <h1 id="c_title">Faridabad ka next <span>IITian</span> kaun?</h1>
+    <div class="prize"><b>₹1,000</b><span>cash, pehle 5 sahi jawab dene waalon ko (har ek ko)</span></div>
+    <div class="clock" id="clock" aria-live="polite"></div>
+  </section>
+
+  <!-- Question -->
+  <div class="card" id="qcard">
+    <div class="qhead" id="q_head"></div>
+    <div class="qtext" id="q_text"></div>
+  </div>
+
+  <!-- Entry form -->
+  <form class="card" id="entryForm" novalidate>
+    <h2 style="font-size:20px">Apna answer jama karo</h2>
+    <p class="rules" style="margin-top:4px">Har student sirf ek baar answer de sakta hai. Jama karne ka time hamare server par record hota hai, isliye "pehle 5" ka faisla bilkul saaf hoga.</p>
+    <div class="row">
+      <div><label for="f_name">Poora naam</label><input type="text" id="f_name" maxlength="60" autocomplete="name" required></div>
+      <div><label for="f_mobile">Mobile number <small>(prize isi par)</small></label><input type="tel" id="f_mobile" maxlength="10" inputmode="numeric" autocomplete="tel-national" required></div>
+    </div>
+    <div class="row">
+      <div><label for="f_insta">Instagram ID</label><input type="text" id="f_insta" maxlength="40" placeholder="@tumhari_id" autocapitalize="off" required></div>
+      <div><label for="f_class">Class</label>
+        <select id="f_class" required><option value="">Chuno</option><option>Class 11</option><option>Class 12</option><option>Dropper</option></select></div>
+    </div>
+    <label for="f_answer">Tumhara answer <small id="unit_hint"></small></label>
+    <input type="text" id="f_answer" maxlength="15" inputmode="decimal" autocomplete="off" required>
+    <label for="f_method">1–2 line mein kaise nikala? <small>(jeetne ke liye zaroori)</small></label>
+    <textarea id="f_method" maxlength="400" required></textarea>
+    <label class="check"><input type="checkbox" id="f_city"> Main Faridabad mein rehta/rehti hoon aur JEE ki taiyari kar raha/rahi hoon.</label>
+    <label class="check"><input type="checkbox" id="f_rules"> Maine neeche ke rules padh liye hain. Jeetne par school/coaching ID dikhaunga/dikhaungi.</label>
+    <button class="btn btn-primary" type="submit" id="f_btn" style="width:100%;margin-top:16px">Answer jama karo</button>
+    <div class="msg" id="f_msg" role="status"></div>
+  </form>
+
+  <!-- After submitting -->
+  <div class="card done hidden" id="doneCard">
+    <h2>Answer jama ho gaya ✓</h2>
+    <p class="t" id="done_info"></p>
+    <p style="margin-top:12px">Result contest khatam hone ke baad isi page par aayega.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="app.html?go=crash">Isi level ke 2 full mocks FREE do →</a>
+      <a class="btn btn-ghost" id="shareBtn" href="#" target="_blank" rel="noopener">Dosto ko challenge karo (WhatsApp)</a>
+    </div>
+  </div>
+
+  <!-- Closed / not started -->
+  <div class="card done hidden" id="closedCard">
+    <h2 id="closed_h"></h2>
+    <p class="t" id="closed_t"></p>
+    <div class="cta"><a class="btn btn-primary" href="app.html?go=crash">Tab tak 2 free mocks do →</a></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card hidden" id="resultCard">
+    <h2 style="font-size:22px">Result</h2>
+    <p style="margin-top:8px">Sahi answer: <b id="r_answer" style="color:#4ade80"></b></p>
+    <p class="rules" id="r_solution" style="margin-top:6px;font-size:15px;color:#cbd5e1"></p>
+    <h3 style="font-size:17px;margin-top:16px">Winners</h3>
+    <ol class="winners" id="r_winners"></ol>
+  </div>
+
+  <!-- How to win -->
+  <div class="card">
+    <h2 style="font-size:20px;margin-bottom:10px">Kaise jeetna hai</h2>
+    <div class="steps">
+      <div class="step"><b class="n">1</b><span>Sawaal solve karo aur upar answer jama karo.</span></div>
+      <div class="step"><b class="n">2</b><span>Instagram par <b>@dakhilaaofficial</b> ko follow karo.</span></div>
+      <div class="step"><b class="n">3</b><span>Contest wali post apni story par share karo aur <b>@dakhilaaofficial</b> tag karo. Answer story mein mat likhna.</span></div>
+    </div>
+    <ul class="rules" style="margin-top:14px">
+      <li>Pehle 5 sahi answer (server time ke hisaab se) jeetenge, ₹1,000 har ek ko. Inaam UPI se; 18 saal se kam ho to parent ke UPI par.</li>
+      <li>Sirf Faridabad ke Class 11, 12 aur dropper JEE aspirants. Winner ko school/coaching ID dikhani hogi.</li>
+      <li>Ek student, ek entry. Ek mobile number se sirf ek answer. Duplicate ya fake entry disqualify hogi.</li>
+      <li>Winner ko follow aur story wala step pura karna hoga, warna agla sahi answer jeetega.</li>
+      <li>Ye contest Instagram dwara sponsor, endorse ya administer nahi kiya gaya hai. Dakhilaa ka faisla antim hoga.</li>
+    </ul>
+  </div>
+
+  <!-- Owner-only admin (open contest.html?admin=1) -->
+  <div class="card adm hidden" id="adminCard">
+    <h2 style="font-size:20px">Owner: entries</h2>
+    <p class="rules">Sirf owner Google account se dikhega. Sahi answer daalo, pehle 5 sahi (alag mobile + alag Instagram) hare rang mein dikhenge.</p>
+    <div class="cta" style="justify-content:flex-start">
+      <button class="btn btn-ghost" type="button" id="a_login">Google se owner login</button>
+      <input type="text" id="a_correct" placeholder="Sahi answer, jaise 10" style="max-width:220px">
+      <button class="btn btn-ghost" type="button" id="a_load">Entries dikhao</button>
+      <button class="btn btn-ghost" type="button" id="a_csv">CSV download</button>
+    </div>
+    <div class="msg" id="a_msg"></div>
+    <div class="scroll"><table id="a_table"></table></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">dakhilaa.com · © Dakhilaa Private Limited · WhatsApp: 9599105264</div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   HAR NAYE CONTEST KE LIYE SIRF YE BLOCK BADLO
+   - id: har round ka naya (fbd-01, fbd-02 ...). Purane round ki entries alag rehti hain.
+   - start / end: India time (+05:30).
+   - Sahi answer yahan contest khatam hone se PEHLE kabhi mat daalna.
+   - Contest khatam hone ke baad results bharo aur dobara push karo.
+   ===================================================================== */
+var CONTEST = {
+  id: "fbd-01",
+  subject: "Physics · Medium",
+  question: "Ek ball ko 20 m/s se horizontal ke saath 60° par phenka gaya. Highest point par uske path ka radius of curvature kitna hoga? (g = 10 m/s²)",
+  unit: "(sirf number, metre mein)",
+  start: "2026-12-24T18:00:00+05:30",
+  end:   "2026-12-27T21:00:00+05:30",
+  results: null
+  /* Contest ke baad, upar ki "results: null" line ko is tarah badlo:
+  results: {
+    answer: "10 m",
+    solution: "Highest point par sirf horizontal velocity bachti hai: 20 × cos60° = 10 m/s. Radius of curvature = v²/g = 100/10 = 10 m.",
+    winners: ["Rahul S. · Class 12", "Priya K. · Dropper"]
+  }
+  */
+};
+
+var firebaseConfig = {
+  apiKey: "AIzaSyA-W_3VSzsTujSYWV0HtwUkWc7OBLqpQxc",
+  authDomain: "dakhilaa-cb41a.firebaseapp.com",
+  projectId: "dakhilaa-cb41a",
+  storageBucket: "dakhilaa-cb41a.firebasestorage.app",
+  messagingSenderId: "1055517618428",
+  appId: "1:1055517618428:web:b6dcd8d696ccb94b7a6779"
+};
+var OWNER_EMAIL = "mukeshit3043@gmail.com";
+
+var fbAuth = null, fbDB = null;
+try { firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); fbDB = firebase.firestore(); } catch (e) { console.error(e); }
+
+function $(id){ return document.getElementById(id); }
+var START = new Date(CONTEST.start).getTime(), END = new Date(CONTEST.end).getTime();
+var fmt = function(t){ return new Date(t).toLocaleString("en-IN", { timeZone:"Asia/Kolkata", day:"numeric", month:"short", hour:"numeric", minute:"2-digit", hour12:true }); };
+
+/* partner code links (?code=XYZ) — same as the rest of the site */
+(function(){ try{ var q=new URLSearchParams(location.search),r=(q.get("code")||q.get("ref")||q.get("coupon")||"").trim().toUpperCase(); if(/^[A-Z0-9]{4,15}$/.test(r)) localStorage.setItem("dakhilaaRef",r); }catch(e){} })();
+
+/* ---------- page state ---------- */
+var myEntry = null;
+function phase(){ var n = Date.now(); return n < START ? "before" : (n <= END ? "open" : "closed"); }
+
+function render(){
+  var p = phase();
+  $("q_head").textContent = CONTEST.subject;
+  $("unit_hint").textContent = CONTEST.unit || "";
+  if (p === "before") {
+    $("q_text").textContent = "Sawaal " + fmt(START) + " baje khulega.";
+  } else {
+    $("q_text").textContent = CONTEST.question;
+  }
+  var showForm = (p === "open" && !myEntry);
+  $("entryForm").classList.toggle("hidden", !showForm);
+  $("doneCard").classList.toggle("hidden", !myEntry);
+  var closed = !myEntry && p !== "open";
+  $("closedCard").classList.toggle("hidden", !closed);
+  if (closed) {
+    $("closed_h").textContent = p === "before" ? "Contest jaldi shuru hoga" : "Is round ka contest band ho gaya";
+    $("closed_t").textContent = p === "before" ? ("Shuru: " + fmt(START) + " · Band: " + fmt(END)) : (CONTEST.results ? "Result neeche hai." : "Result jaldi isi page par aayega. Agle round ke liye @dakhilaaofficial follow karo.");
+  }
+  if (CONTEST.results && p === "closed") {
+    $("resultCard").classList.remove("hidden");
+    $("r_answer").textContent = CONTEST.results.answer || "";
+    $("r_solution").textContent = CONTEST.results.solution || "";
+    var ol = $("r_winners"); ol.textContent = "";
+    (CONTEST.results.winners || []).forEach(function(w){ var li = document.createElement("li"); li.textContent = w; ol.appendChild(li); });
+  }
+  if (myEntry) {
+    var t = myEntry.createdAt && myEntry.createdAt.toDate ? myEntry.createdAt.toDate().getTime() : null;
+    $("done_info").textContent = "Tumhara answer: " + myEntry.answer + (t ? (" · jama hua " + new Date(t).toLocaleString("en-IN", { timeZone:"Asia/Kolkata" })) : "");
+  }
+}
+
+function tick(){
+  var p = phase(), target = p === "before" ? START : END, el = $("clock");
+  if (p === "closed") { el.textContent = "Contest band: " + fmt(END); return; }
+  var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+  var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  el.textContent = "";
+  el.appendChild(document.createTextNode(p === "before" ? "Shuru hone mein: " : "Band hone mein: "));
+  var b = document.createElement("b");
+  b.textContent = (d ? d + "d " : "") + h + "h " + String(m).padStart(2,"0") + "m " + String(sec).padStart(2,"0") + "s";
+  el.appendChild(b);
+  if ((p === "before" && s === 0) || (p === "open" && s === 0)) render();
+}
+
+$("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("Faridabad ka next IITian kaun? Ek JEE sawaal, pehle 5 sahi jawab ko ₹1,000 cash. Solve karke dikhao: https://www.dakhilaa.com/contest.html");
+
+/* ---------- auth + my existing entry ---------- */
+function loadMine(user){
+  if (!user || !fbDB) return;
+  fbDB.collection("users").doc(user.uid).get().then(function(doc){
+    if (!doc.exists) return;
+    var d = doc.data() || {};
+    if (d.name && !$("f_name").value) $("f_name").value = d.name;
+    if (d.mobile && !$("f_mobile").value) $("f_mobile").value = d.mobile;
+    if (d.instagram && !$("f_insta").value) $("f_insta").value = d.instagram;
+  }).catch(function(){});
+  fbDB.collection("contest_entries").doc(CONTEST.id + "_" + user.uid).get().then(function(doc){
+    if (doc.exists) { myEntry = doc.data(); render(); }
+  }).catch(function(){});
+}
+if (fbAuth) fbAuth.onAuthStateChanged(function(user){ if (user && !user.isAnonymous && user.email === OWNER_EMAIL) return; loadMine(user); });
+
+/* ---------- submit ---------- */
+function fail(t){ var m = $("f_msg"); m.className = "msg err"; m.textContent = t; }
+
+$("entryForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if (phase() !== "open") { render(); return; }
+  var name = $("f_name").value.trim(), mobile = $("f_mobile").value.replace(/\D/g,""), insta = $("f_insta").value.trim().replace(/^@+/,"").toLowerCase(),
+      cls = $("f_class").value, answer = $("f_answer").value.trim(), method = $("f_method").value.trim();
+  if (name.length < 2) return fail("Apna poora naam likho.");
+  if (!/^[6-9][0-9]{9}$/.test(mobile)) return fail("Sahi 10 digit ka mobile number likho.");
+  if (!/^[a-z0-9._]{1,30}$/.test(insta)) return fail("Sahi Instagram ID likho (jaise rahul_jee27).");
+  if (!cls) return fail("Apni class chuno.");
+  if (!answer) return fail("Answer likho.");
+  if (method.length < 10) return fail("1–2 line mein batao ki answer kaise nikala.");
+  if (!$("f_city").checked || !$("f_rules").checked) return fail("Dono boxes par tick karo.");
+  if (!fbAuth || !fbDB) return fail("Abhi connect nahi ho pa raha. Page reload karke dobara try karo.");
+
+  var btn = $("f_btn"); btn.disabled = true; btn.textContent = "Jama ho raha hai…"; $("f_msg").textContent = "";
+  var ready = fbAuth.currentUser ? Promise.resolve(fbAuth.currentUser) : fbAuth.signInAnonymously().then(function(c){ return c.user; });
+  ready.then(function(user){
+    var uref = fbDB.collection("users").doc(user.uid);
+    return uref.get().then(function(doc){
+      if (!doc.exists) {
+        /* same shape app.html creates, so the student can log straight into the mocks */
+        return uref.set({ name:name, mobile:mobile, instagram:insta, testsTaken:0, questionsSolved:0, correctAnswers:0, history:[], source:"contest" });
+      }
+    }).catch(function(){}).then(function(){
+      var batch = fbDB.batch();
+      batch.set(fbDB.collection("contest_mobiles").doc(CONTEST.id + "_" + mobile), { uid:user.uid, cid:CONTEST.id });
+      batch.set(fbDB.collection("contest_entries").doc(CONTEST.id + "_" + user.uid), {
+        cid:CONTEST.id, uid:user.uid, name:name, mobile:mobile, instagram:insta, cls:cls,
+        answer:answer, method:method, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      return batch.commit().then(function(){
+        myEntry = { answer:answer, createdAt:{ toDate:function(){ return new Date(); } } };
+        render();
+        loadMine(user);
+      });
+    });
+  }).catch(function(err){
+    console.error(err);
+    btn.disabled = false; btn.textContent = "Answer jama karo";
+    if (err && err.code === "permission-denied") fail("Is mobile number ya is phone se answer pehle hi jama ho chuka hai. Ek student, ek entry.");
+    else fail("Jama nahi ho paya. Internet check karke dobara try karo.");
+  });
+});
+
+/* ---------- owner admin (contest.html?admin=1) ---------- */
+var adminRows = [];
+if (new URLSearchParams(location.search).get("admin") === "1") {
+  $("adminCard").classList.remove("hidden");
+  $("a_login").addEventListener("click", function(){
+    var pr = new firebase.auth.GoogleAuthProvider(); pr.setCustomParameters({ prompt:"select_account" });
+    fbAuth.signInWithPopup(pr).then(function(c){ $("a_msg").className = "msg ok"; $("a_msg").textContent = "Logged in: " + c.user.email; })
+      .catch(function(e){ $("a_msg").className = "msg err"; $("a_msg").textContent = "Login nahi hua: " + (e.code || e.message); });
+  });
+  $("a_load").addEventListener("click", loadAdmin);
+  $("a_csv").addEventListener("click", downloadCSV);
+}
+function norm(a){ var s = String(a || "").toLowerCase().replace(/[^0-9.\-a-z]/g,""); var n = parseFloat(s); return isNaN(n) ? s : n; }
+function isCorrect(a, c){ var x = norm(a), y = norm(c); if (typeof x === "number" && typeof y === "number") return Math.abs(x - y) < 0.011; return x !== "" && x === y; }
+function loadAdmin(){
+  var u = fbAuth.currentUser;
+  if (!u || u.email !== OWNER_EMAIL) { $("a_msg").className = "msg err"; $("a_msg").textContent = "Pehle owner Google account se login karo."; return; }
+  fbDB.collection("contest_entries").where("cid","==",CONTEST.id).get().then(function(snap){
+    adminRows = snap.docs.map(function(d){ var x = d.data(); x._t = x.createdAt && x.createdAt.toDate ? x.createdAt.toDate() : null; return x; });
+    adminRows.sort(function(a,b){ return (a._t ? a._t.getTime() : 9e15) - (b._t ? b._t.getTime() : 9e15); });
+    drawAdmin();
+  }).catch(function(e){ $("a_msg").className = "msg err"; $("a_msg").textContent = "Entries load nahi hui: " + (e.code || e.message); });
+}
+function drawAdmin(){
+  var correct = $("a_correct").value.trim(), seenM = {}, seenI = {}, wins = 0, nCorrect = 0;
+  var tbl = $("a_table"); tbl.textContent = "";
+  var head = tbl.insertRow(); ["#","Time (IST)","Naam","Mobile","Instagram","Class","Answer","Method","Sahi?","Note"].forEach(function(h){ var th = document.createElement("th"); th.textContent = h; head.appendChild(th); });
+  adminRows.forEach(function(r, i){
+    var ok = correct ? isCorrect(r.answer, correct) : null, note = "";
+    var late = r._t && r._t.getTime() > END;
+    if (late) note = "Deadline ke baad";
+    else if (seenM[r.mobile] || seenI[r.instagram]) note = "Duplicate mobile/Instagram";
+    var winner = ok && !note && wins < 5;
+    if (ok) nCorrect++;
+    if (winner) { wins++; note = "WINNER #" + wins + " (verify karo)"; }
+    seenM[r.mobile] = 1; seenI[r.instagram] = 1;
+    r._ok = ok; r._note = note;
+    var tr = tbl.insertRow(); if (winner) tr.className = "win"; else if (note) tr.className = "dup";
+    [i+1, r._t ? r._t.toLocaleString("en-IN",{ timeZone:"Asia/Kolkata" }) + "." + String(r._t.getMilliseconds()).padStart(3,"0") : "", r.name, r.mobile, "@" + r.instagram, r.cls, r.answer, r.method, ok === null ? "" : (ok ? "Haan" : "Nahi"), note]
+      .forEach(function(v){ var td = tr.insertCell(); td.textContent = v; });
+  });
+  $("a_msg").className = "msg ok";
+  $("a_msg").textContent = adminRows.length + " entries" + (correct ? (" · " + nCorrect + " sahi") : " · sahi answer daalkar dobara 'Entries dikhao' dabao");
+}
+function downloadCSV(){
+  if (!adminRows.length) return;
+  var q = function(v){ v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g,'""') + '"'; };
+  var lines = [["time_ist","name","mobile","instagram","class","answer","method","correct","note"].join(",")];
+  adminRows.forEach(function(r){ lines.push([r._t ? r._t.toLocaleString("en-IN",{ timeZone:"Asia/Kolkata" }) : "", r.name, r.mobile, r.instagram, r.cls, r.answer, r.method, r._ok, r._note].map(q).join(",")); });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type:"text/csv" }));
+  a.download = "contest-" + CONTEST.id + ".csv"; a.click();
+}
+
+render(); tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
