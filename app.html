@@ -489,7 +489,6 @@
       <div class="field"><label>Mobile number <span class="req">*</span></label>
         <div class="phone-wrap"><span class="cc">+91</span><input id="au_mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
       </div>
-      <div class="field"><label>Password <span class="fld-opt">(optional for students)</span></label><input id="au_pw" type="password" placeholder="Password" autocomplete="off"></div>
       <button class="btn btn-block" id="otp_send_btn" onclick="sendOtp(false)">Create Account / Log In</button>
       <div class="msg" id="au_msg"></div>
       <div class="or-div"><span>or</span></div>
@@ -1089,10 +1088,9 @@ var USE_FIREBASE = firebaseConfig.apiKey.indexOf("PASTE") === -1 && typeof fireb
 /* OTP is disabled for now — students sign in with just name + mobile (no OTP).
    To bring OTP back later, set this to true (Firebase Phone Auth must be enabled). */
 var OTP_ENABLED = true;
-/* Owner login: this mobile + this password unlock everything. Password is required
-   for this number, so knowing the number alone is not enough. */
+/* Owner = a VERIFIED login only: the owner's Google account, or this mobile number
+   verified by Firebase OTP. No password or secret lives in this file (anyone can read it). */
 var OWNER_MOBILE = "9599105264";
-var OWNER_PASSWORD = "Turulobi0110@";
 var OWNER_EMAIL = "mukeshit3043@gmail.com";   // owner's Google account — always exempt
 var sessionIsOwner = false;
 var fbAuth=null, fbDB=null;
@@ -1191,10 +1189,9 @@ function sendOtp(isResend){
   var msg=document.getElementById("au_msg"); msg.className="msg err";
   if(!name){ msg.textContent="Please enter your name."; return; }
   if(!validMobile(mobile)){ msg.textContent="Please enter a valid 10-digit mobile number."; return; }
-  /* Owner login: the owner number must be paired with the correct password. */
-  var pw=(document.getElementById("au_pw")?document.getElementById("au_pw").value:"")||"";
-  if(mobile===OWNER_MOBILE){ if(pw!==OWNER_PASSWORD){ msg.textContent="Incorrect password for this account."; return; } sessionIsOwner=true; }
-  else { sessionIsOwner=false; }
+  /* Owner number: allowed only when OTP proves it; otherwise the owner uses Google sign-in. */
+  sessionIsOwner=false;
+  if(mobile===OWNER_MOBILE && !OTP_ENABLED){ msg.textContent="This is the owner account. Please use \"Continue with Google\" with the owner Google ID."; return; }
   pendingSignup={ name:name, mobile:mobile, instagram:insta };
   if(!OTP_ENABLED){
     /* No-OTP mode: sign in anonymously (real Firebase uid, no phone code) so
@@ -1455,15 +1452,18 @@ function addOwnerImportBox(el){
 }
 
 /* ---------- owner: always-exempt + Rs 1 live test ----------
-   Owner is recognised by any of their login methods: the mobile+password path
-   (sessionIsOwner), the ?unlock= link, their Google email, or their mobile.
+   Owner is recognised only by a Firebase-verified login: the owner Google
+   account or the owner mobile verified by OTP.
    The Rs 1 test is gated server-side by a secret (env TEST_SECRET), so no
    student can ever trigger a cheap order — this button only asks for it. */
 function isOwnerUser(){
-  if(sessionIsOwner) return true;
-  try{ if(new URLSearchParams(location.search).get("unlock")==="DAKHILAA-OWNER-2026") return true; }catch(e){}
-  var p=currentProfile; if(!p) return false;
-  return (String(p.email||"").trim().toLowerCase()===OWNER_EMAIL) || (p.mobile===OWNER_MOBILE);
+  /* Trust only what Firebase has verified: never a typed password, a URL or a profile field. */
+  try{
+    var u=(USE_FIREBASE && fbAuth) ? fbAuth.currentUser : null;
+    if(!u || u.isAnonymous) return false;
+    if(u.phoneNumber && u.phoneNumber==="+91"+OWNER_MOBILE) return true;
+    return u.emailVerified===true && String(u.email||"").trim().toLowerCase()===OWNER_EMAIL;
+  }catch(e){ return false; }
 }
 var _testSecret="";
 function ownerTestPay(){
@@ -1683,7 +1683,7 @@ function enterApp(){
   var si=document.getElementById("set_insta"); if(si) si.textContent=p.instagram||"—";
   var an=document.getElementById("auth_note"); if(an) an.classList.add("hidden");
   /* Owner full-access: unlocked only when the owner logged in with the correct
-     mobile + password this session (sessionIsOwner), or via ?unlock=DAKHILAA-OWNER-2026.
+     owner Google account or OTP-verified owner mobile (see isOwnerUser).
      Once unlocked, the account's plan is saved, so it stays unlocked on reload. */
   try{
     if(isOwnerUser()){ sessionIsOwner=true;

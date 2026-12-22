@@ -90,7 +90,6 @@
     <span class="tag" id="c_sub">JEE Main 2027 · Contest</span>
     <h1 id="c_title">Faridabad ka next <span>IITian</span> kaun?</h1>
     <div class="prize"><b>₹1,000</b><span>cash, pehle 5 sahi jawab dene waalon ko (har ek ko)</span></div>
-    <div class="clock" id="clock" aria-live="polite"></div>
   </section>
 
   <!-- Question -->
@@ -126,7 +125,7 @@
   <div class="card done hidden" id="doneCard">
     <h2>Answer jama ho gaya ✓</h2>
     <p class="t" id="done_info"></p>
-    <p style="margin-top:12px">Result contest khatam hone ke baad isi page par aayega.</p>
+    <p style="margin-top:12px">Pehle 5 sahi jawab milte hi result isi page par aayega.</p>
     <div class="cta">
       <a class="btn btn-primary" href="app.html?go=crash">Isi level ke 2 full mocks FREE do →</a>
       <a class="btn btn-ghost" id="shareBtn" href="#" target="_blank" rel="noopener">Dosto ko challenge karo (WhatsApp)</a>
@@ -193,19 +192,17 @@
 /* =====================================================================
    HAR NAYE CONTEST KE LIYE SIRF YE BLOCK BADLO
    - id: har round ka naya (fbd-01, fbd-02 ...). Purane round ki entries alag rehti hain.
-   - start / end: India time (+05:30).
-   - Sahi answer yahan contest khatam hone se PEHLE kabhi mat daalna.
-   - Contest khatam hone ke baad results bharo aur dobara push karo.
+   - Koi time limit nahi: contest tab tak khula hai jab tak results null hai.
+   - Sahi answer yahan contest khatam karne se PEHLE kabhi mat daalna.
+   - Pehle 5 winners mil jaayein to results bharo aur push karo: form band, result dikhega.
    ===================================================================== */
 var CONTEST = {
   id: "fbd-01",
   subject: "Physics · Medium",
   question: "Ek ball ko 20 m/s se horizontal ke saath 60° par phenka gaya. Highest point par uske path ka radius of curvature kitna hoga? (g = 10 m/s²)",
   unit: "(sirf number, metre mein)",
-  start: "2026-12-24T18:00:00+05:30",
-  end:   "2026-12-27T21:00:00+05:30",
   results: null
-  /* Contest ke baad, upar ki "results: null" line ko is tarah badlo:
+  /* Contest band karne ke liye, upar ki "results: null" line ko is tarah badlo:
   results: {
     answer: "10 m",
     solution: "Highest point par sirf horizontal velocity bachti hai: 20 × cos60° = 10 m/s. Radius of curvature = v²/g = 100/10 = 10 m.",
@@ -228,33 +225,27 @@ var fbAuth = null, fbDB = null;
 try { firebase.initializeApp(firebaseConfig); fbAuth = firebase.auth(); fbDB = firebase.firestore(); } catch (e) { console.error(e); }
 
 function $(id){ return document.getElementById(id); }
-var START = new Date(CONTEST.start).getTime(), END = new Date(CONTEST.end).getTime();
-var fmt = function(t){ return new Date(t).toLocaleString("en-IN", { timeZone:"Asia/Kolkata", day:"numeric", month:"short", hour:"numeric", minute:"2-digit", hour12:true }); };
 
 /* partner code links (?code=XYZ) — same as the rest of the site */
 (function(){ try{ var q=new URLSearchParams(location.search),r=(q.get("code")||q.get("ref")||q.get("coupon")||"").trim().toUpperCase(); if(/^[A-Z0-9]{4,15}$/.test(r)) localStorage.setItem("dakhilaaRef",r); }catch(e){} })();
 
 /* ---------- page state ---------- */
 var myEntry = null;
-function phase(){ var n = Date.now(); return n < START ? "before" : (n <= END ? "open" : "closed"); }
+function phase(){ return CONTEST.results ? "closed" : "open"; }
 
 function render(){
   var p = phase();
   $("q_head").textContent = CONTEST.subject;
   $("unit_hint").textContent = CONTEST.unit || "";
-  if (p === "before") {
-    $("q_text").textContent = "Sawaal " + fmt(START) + " baje khulega.";
-  } else {
-    $("q_text").textContent = CONTEST.question;
-  }
+  $("q_text").textContent = CONTEST.question;
   var showForm = (p === "open" && !myEntry);
   $("entryForm").classList.toggle("hidden", !showForm);
   $("doneCard").classList.toggle("hidden", !myEntry);
   var closed = !myEntry && p !== "open";
   $("closedCard").classList.toggle("hidden", !closed);
   if (closed) {
-    $("closed_h").textContent = p === "before" ? "Contest jaldi shuru hoga" : "Is round ka contest band ho gaya";
-    $("closed_t").textContent = p === "before" ? ("Shuru: " + fmt(START) + " · Band: " + fmt(END)) : (CONTEST.results ? "Result neeche hai." : "Result jaldi isi page par aayega. Agle round ke liye @dakhilaaofficial follow karo.");
+    $("closed_h").textContent = "Is round ka contest band ho gaya";
+    $("closed_t").textContent = "Result neeche hai. Agle round ke liye @dakhilaaofficial follow karo.";
   }
   if (CONTEST.results && p === "closed") {
     $("resultCard").classList.remove("hidden");
@@ -267,19 +258,6 @@ function render(){
     var t = myEntry.createdAt && myEntry.createdAt.toDate ? myEntry.createdAt.toDate().getTime() : null;
     $("done_info").textContent = "Tumhara answer: " + myEntry.answer + (t ? (" · jama hua " + new Date(t).toLocaleString("en-IN", { timeZone:"Asia/Kolkata" })) : "");
   }
-}
-
-function tick(){
-  var p = phase(), target = p === "before" ? START : END, el = $("clock");
-  if (p === "closed") { el.textContent = "Contest band: " + fmt(END); return; }
-  var s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-  var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  el.textContent = "";
-  el.appendChild(document.createTextNode(p === "before" ? "Shuru hone mein: " : "Band hone mein: "));
-  var b = document.createElement("b");
-  b.textContent = (d ? d + "d " : "") + h + "h " + String(m).padStart(2,"0") + "m " + String(sec).padStart(2,"0") + "s";
-  el.appendChild(b);
-  if ((p === "before" && s === 0) || (p === "open" && s === 0)) render();
 }
 
 $("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("Faridabad ka next IITian kaun? Ek JEE sawaal, pehle 5 sahi jawab ko ₹1,000 cash. Solve karke dikhao: https://www.dakhilaa.com/contest.html");
@@ -376,9 +354,7 @@ function drawAdmin(){
   var head = tbl.insertRow(); ["#","Time (IST)","Naam","Mobile","Instagram","Class","Answer","Method","Sahi?","Note"].forEach(function(h){ var th = document.createElement("th"); th.textContent = h; head.appendChild(th); });
   adminRows.forEach(function(r, i){
     var ok = correct ? isCorrect(r.answer, correct) : null, note = "";
-    var late = r._t && r._t.getTime() > END;
-    if (late) note = "Deadline ke baad";
-    else if (seenM[r.mobile] || seenI[r.instagram]) note = "Duplicate mobile/Instagram";
+    if (seenM[r.mobile] || seenI[r.instagram]) note = "Duplicate mobile/Instagram";
     var winner = ok && !note && wins < 5;
     if (ok) nCorrect++;
     if (winner) { wins++; note = "WINNER #" + wins + " (verify karo)"; }
@@ -401,7 +377,7 @@ function downloadCSV(){
   a.download = "contest-" + CONTEST.id + ".csv"; a.click();
 }
 
-render(); tick(); setInterval(tick, 1000);
+render();
 </script>
 </body>
 </html>
