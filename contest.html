@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Faridabad ka next IITian kaun? ₹1,000 cash contest | Dakhilaa</title>
-<meta name="description" content="Ek JEE sawaal solve karo aur answer jama karo. Pehle 5 sahi jawab dene waalon ko ₹1,000 cash. Sirf Faridabad ke JEE aspirants ke liye.">
+<title>India ka next IITian kaun? ₹1,000 cash contest | Dakhilaa</title>
+<meta name="description" content="Ek JEE sawaal solve karo aur answer jama karo. Pehle 5 sahi jawab dene waalon ko ₹1,000 cash. Class 11, 12 aur dropper JEE aspirants ke liye.">
 <link rel="canonical" href="https://www.dakhilaa.com/contest.html">
-<meta property="og:title" content="Faridabad ka next IITian kaun? ₹1,000 cash">
+<meta property="og:title" content="India ka next IITian kaun? ₹1,000 cash">
 <meta property="og:description" content="Ek sawaal. Pehle 5 sahi jawab = ₹1,000 cash har ek ko.">
 <meta property="og:image" content="https://www.dakhilaa.com/og-banner.png">
 <link rel="icon" href="logo.png">
@@ -88,7 +88,7 @@
 <main class="wrap">
   <section class="hero">
     <span class="tag" id="c_sub">JEE Main 2027 · Contest</span>
-    <h1 id="c_title">Faridabad ka next <span>IITian</span> kaun?</h1>
+    <h1><span id="c_place">India</span> ka next <span style="color:var(--orange-l)">IITian</span> kaun?</h1>
     <div class="prize"><b>₹1,000</b><span>cash, pehle 5 sahi jawab dene waalon ko (har ek ko)</span></div>
   </section>
 
@@ -115,7 +115,7 @@
     <input type="text" id="f_answer" maxlength="15" inputmode="decimal" autocomplete="off" required>
     <label for="f_method">1–2 line mein kaise nikala? <small>(jeetne ke liye zaroori)</small></label>
     <textarea id="f_method" maxlength="400" required></textarea>
-    <label class="check"><input type="checkbox" id="f_city"> Main Faridabad mein rehta/rehti hoon aur JEE ki taiyari kar raha/rahi hoon.</label>
+    <label class="check"><input type="checkbox" id="f_city"> <span id="f_city_t">Main JEE ki taiyari kar raha/rahi hoon (Class 11, 12 ya dropper).</span></label>
     <label class="check"><input type="checkbox" id="f_rules"> Maine neeche ke rules padh liye hain. Jeetne par school/coaching ID dikhaunga/dikhaungi.</label>
     <button class="btn btn-primary" type="submit" id="f_btn" style="width:100%;margin-top:16px">Answer jama karo</button>
     <div class="msg" id="f_msg" role="status"></div>
@@ -158,14 +158,14 @@
     </div>
     <ul class="rules" style="margin-top:14px">
       <li>Pehle 5 sahi answer (server time ke hisaab se) jeetenge, ₹1,000 har ek ko. Inaam UPI se; 18 saal se kam ho to parent ke UPI par.</li>
-      <li>Sirf Faridabad ke Class 11, 12 aur dropper JEE aspirants. Winner ko school/coaching ID dikhani hogi.</li>
+      <li id="rule_who">Sirf Class 11, 12 aur dropper JEE aspirants. Winner ko school/coaching ID dikhani hogi.</li>
       <li>Ek student, ek entry. Ek mobile number se sirf ek answer. Duplicate ya fake entry disqualify hogi.</li>
       <li>Winner ko follow aur story wala step pura karna hoga, warna agla sahi answer jeetega.</li>
       <li>Ye contest Instagram dwara sponsor, endorse ya administer nahi kiya gaya hai. Dakhilaa ka faisla antim hoga.</li>
     </ul>
   </div>
 
-  <!-- Owner-only admin (open contest.html?admin=1) -->
+  <!-- Owner-only admin: contest.html?admin=1 (India) or contest.html?c=fbd&admin=1 (Faridabad) -->
   <div class="card adm hidden" id="adminCard">
     <h2 style="font-size:20px">Owner: entries</h2>
     <p class="rules">Sirf owner Google account se dikhega. Sahi answer daalo, pehle 5 sahi (alag mobile + alag Instagram) hare rang mein dikhenge.</p>
@@ -190,26 +190,47 @@
 <script>
 "use strict";
 /* =====================================================================
-   HAR NAYE CONTEST KE LIYE SIRF YE BLOCK BADLO
-   - id: har round ka naya (fbd-01, fbd-02 ...). Purane round ki entries alag rehti hain.
+   DO CONTEST EK SAATH:
+   - india : Instagram ke liye (default)  -> dakhilaa.com/contest.html
+   - fbd   : offline Faridabad ke liye    -> dakhilaa.com/contest.html?c=fbd
+   Dono ki entries aur winners alag rehte hain.
+   HAR NAYE ROUND MEIN:
+   - id badlo (india-02, fbd-02 ...). Purane round ki entries alag rehti hain.
    - Koi time limit nahi: contest tab tak khula hai jab tak results null hai.
-   - Sahi answer yahan contest khatam karne se PEHLE kabhi mat daalna.
-   - Pehle 5 winners mil jaayein to results bharo aur push karo: form band, result dikhega.
+   - Sahi answer yahan contest band karne se PEHLE kabhi mat daalna.
+   - Winners mil jaayein to us contest ka results bharo aur push karo.
    ===================================================================== */
-var CONTEST = {
-  id: "fbd-01",
+var QUESTION_1 = {
   subject: "Physics · Medium",
   question: "Ek ball ko 20 m/s se horizontal ke saath 60° par phenka gaya. Highest point par uske path ka radius of curvature kitna hoga? (g = 10 m/s²)",
-  unit: "(sirf number, metre mein)",
-  results: null
-  /* Contest band karne ke liye, upar ki "results: null" line ko is tarah badlo:
+  unit: "(sirf number, metre mein)"
+};
+var CONTESTS = {
+  india: {
+    id: "india-01", place: "India", q: QUESTION_1,
+    who: "Main JEE ki taiyari kar raha/rahi hoon (Class 11, 12 ya dropper).",
+    rule: "Poore India ke Class 11, 12 aur dropper JEE aspirants. Winner ko school/coaching ID dikhani hogi.",
+    results: null
+  },
+  fbd: {
+    id: "fbd-01", place: "Faridabad", q: QUESTION_1,
+    who: "Main Faridabad mein rehta/rehti hoon aur JEE ki taiyari kar raha/rahi hoon.",
+    rule: "Sirf Faridabad ke Class 11, 12 aur dropper JEE aspirants. Winner ko school/coaching ID dikhani hogi.",
+    results: null
+  }
+  /* Contest band karne ke liye, us contest ki "results: null" line ko is tarah badlo:
   results: {
     answer: "10 m",
     solution: "Highest point par sirf horizontal velocity bachti hai: 20 × cos60° = 10 m/s. Radius of curvature = v²/g = 100/10 = 10 m.",
-    winners: ["Rahul S. · Class 12", "Priya K. · Dropper"]
+    winners: ["Rahul S. · Class 12 · Patna", "Priya K. · Dropper · Jaipur"]
   }
   */
 };
+var C_KEY = "india";
+try { var _c = (new URLSearchParams(location.search).get("c") || "").toLowerCase(); if (CONTESTS[_c]) C_KEY = _c; } catch (e) {}
+var CONTEST = CONTESTS[C_KEY];
+CONTEST.subject = CONTEST.q.subject; CONTEST.question = CONTEST.q.question; CONTEST.unit = CONTEST.q.unit;
+var PAGE_URL = "https://www.dakhilaa.com/contest.html" + (C_KEY === "india" ? "" : "?c=" + C_KEY);
 
 var firebaseConfig = {
   apiKey: "AIzaSyA-W_3VSzsTujSYWV0HtwUkWc7OBLqpQxc",
@@ -235,6 +256,10 @@ function phase(){ return CONTEST.results ? "closed" : "open"; }
 
 function render(){
   var p = phase();
+  $("c_place").textContent = CONTEST.place;
+  $("f_city_t").textContent = CONTEST.who;
+  $("rule_who").textContent = CONTEST.rule;
+  document.title = CONTEST.place + " ka next IITian kaun? ₹1,000 cash contest | Dakhilaa";
   $("q_head").textContent = CONTEST.subject;
   $("unit_hint").textContent = CONTEST.unit || "";
   $("q_text").textContent = CONTEST.question;
@@ -260,7 +285,7 @@ function render(){
   }
 }
 
-$("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent("Faridabad ka next IITian kaun? Ek JEE sawaal, pehle 5 sahi jawab ko ₹1,000 cash. Solve karke dikhao: https://www.dakhilaa.com/contest.html");
+$("shareBtn").href = "https://wa.me/?text=" + encodeURIComponent(CONTEST.place + " ka next IITian kaun? Ek JEE sawaal, pehle 5 sahi jawab ko ₹1,000 cash. Solve karke dikhao: " + PAGE_URL);
 
 /* ---------- auth + my existing entry ---------- */
 function loadMine(user){
@@ -365,7 +390,7 @@ function drawAdmin(){
       .forEach(function(v){ var td = tr.insertCell(); td.textContent = v; });
   });
   $("a_msg").className = "msg ok";
-  $("a_msg").textContent = adminRows.length + " entries" + (correct ? (" · " + nCorrect + " sahi") : " · sahi answer daalkar dobara 'Entries dikhao' dabao");
+  $("a_msg").textContent = "[" + CONTEST.id + "] " + adminRows.length + " entries" + (correct ? (" · " + nCorrect + " sahi") : " · sahi answer daalkar dobara 'Entries dikhao' dabao");
 }
 function downloadCSV(){
   if (!adminRows.length) return;
