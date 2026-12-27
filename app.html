@@ -1887,7 +1887,7 @@ function startAdvTopic(i){
   if(!hasPaid()){ go("settings"); payToast("JEE Advanced mocks are part of a plan. Choose a plan to unlock.", true); return; }
   function run(){ var mk=advTopicData[i]; if(!mk){ payToast("Mock unavailable.", true); return; } advBegin("Advanced Mock "+(i+1), mk, 180); }
   if(advTopicData){ run(); return; }
-  fetch("adv_mocks.json").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); }).then(function(d){ advTopicData=d; run(); }).catch(function(){ payToast("Couldn't load the mock. Please refresh.", true); });
+  fetch("adv_mocks.json?v=2").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); }).then(function(d){ advTopicData=d; run(); }).catch(function(){ payToast("Couldn't load the mock. Please refresh.", true); });
 }
 /* Class 11 Advanced mocks are served by /api/advmock and drawn by advx.js.
    Students without a plan see locked cards here. */
@@ -1959,7 +1959,7 @@ function advConfirmSubmit(){ var un=0; for(var i=0;i<advS.qs.length;i++) if(!adv
 function advScoreQ(q,a){ var mk=q.marks, ans=q.answer;
   if(ans.marksall) return mk.full;
   if(q.type==="single"||q.type==="matching"){ if(!a.val) return 0; return a.val===ans.opt?mk.full:mk.neg; }
-  if(q.type==="multiple"){ var S=a.val||[]; if(!S.length) return 0; var C=ans.opts||[];
+  if(q.type==="multiple"){ var S=a.val||[]; if(!S.length) return 0; if(ans.alts&&ans.alts.some(function(t){ return t.slice().sort().join()===S.slice().sort().join(); })) return mk.full; var C=ans.opts||[];
     var wrong=S.some(function(x){ return C.indexOf(x)<0; }); if(wrong) return mk.neg; if(S.length===C.length) return mk.full; return S.length; }
   if(q.type==="numerical"){ var v=a.val; if(v===null||v===""||v==="-"||v===".") return 0; var num=parseFloat(v); if(isNaN(num)) return 0;
     var ok=(ans.ranges||[]).some(function(r){ return num>=r[0]-1e-9 && num<=r[1]+1e-9; }); return ok?mk.full:0; }
