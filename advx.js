@@ -64,7 +64,7 @@ window.advxStart=function(id){
   if(busy) return; busy=true; toast("Loading paper…");
   call({action:"start",mock:id}).then(function(d){ busy=false; var qs=wrapQs(id,d.qs),sv=null; try{ sv=JSON.parse(localStorage.getItem(kk(id))||"null"); }catch(e){}
     if(sv&&!(sv.e>Date.now()&&sv.p.length===qs.length&&confirm("Continue your unfinished attempt?"))) sv=null;
-    pending=id; advBegin(d.title,qs,180); if(sv){ fill(sv.p,sv.m); advS.endAt=sv.e; advGoto(0); } })
+    pending=id; advBegin(label(id),qs,180); if(sv){ fill(sv.p,sv.m); advS.endAt=sv.e; advGoto(0); } })
    .catch(function(e){ busy=false; toast(e.message,true); });
 };
 var pending=null,_begin=window.advBegin;
@@ -73,26 +73,34 @@ window.advBegin=function(n,q,m){ var id=pending; pending=null; if(!(q[0]&&q[0].a
   var g=window.advGoto; window.advGoto=function(){}; _begin(n,q,m); window.advGoto=g; advS.ax=id; g(0); };
 window.advxReview=function(id){
   if(busy) return; busy=true; toast("Opening solutions…");
-  call({action:"review",mock:id}).then(function(d){ busy=false; pending=id; advBegin(d.title,wrapQs(id,d.qs),180); clearInterval(advS.timerId); advS.active=false; advS.keyed=true; putKey(d.key); fill(d.picks);
+  call({action:"review",mock:id}).then(function(d){ busy=false; pending=id; advBegin(label(id),wrapQs(id,d.qs),180); clearInterval(advS.timerId); advS.active=false; advS.keyed=true; putKey(d.key); fill(d.picks);
     var tot=0,cor=0,att=0,wr=0,per={},rows=[]; advS.qs.forEach(function(q,i){ var a=advS.ans[i],m=advScoreQ(q,a),h=advHasAns(i),s=per[q.subject]=per[q.subject]||{marks:0,correct:0,total:0}; tot+=m; s.marks+=m; s.total++; if(h) att++; if(m>0){ cor++; s.correct++; } else if(m<0) wr++; rows.push({q:q,a:a,m:m}); });
     advRenderResults(tot,cor,att,wr,per,rows); })
    .catch(function(e){ busy=false; toast(e.message,true); });
 };
 
-/* ---- cards under the existing Advanced grid ---- */
-function box(){ var b=$("advxBox"); if(!b){ var g=$("advGrid"); if(!g) return null; b=document.createElement("div"); b.id="advxBox"; g.parentNode.insertBefore(b,g.nextSibling); } return b; }
-function paint(){
-  var b=box(); if(!b) return; if(!L||(!L.ids.length&&!L.owner)){ b.innerHTML=""; return; }
-  var h="",by={}; L.ids.forEach(function(id){ (by[id.slice(0,2)]=by[id.slice(0,2)]||[]).push(id); });
-  Object.keys(by).forEach(function(p){ h+='<h3 class="sec-h" style="margin-top:22px">New Advanced Mocks · '+NAME[p]+'</h3><div class="sec-sub">Original questions in the JEE Advanced pattern. Every solution also shows where marks are lost.</div><div class="mock-grid">'+by[p].map(function(id){ var a=L.attempts[id];
-    return '<div class="mk adv-mockcard"><span class="pat">New · JEE Advanced</span><h4>'+NAME[p]+' Advanced Mock '+parseInt(id.slice(2),10)+'</h4><div class="meta">48 Q · 180 marks · 3 hrs'+(a?' · Last score '+a.marks:'')+'</div><button class="btn btn-block" onclick="advxStart(\''+id+'\')">'+(a?'Take again':'Start Test')+'</button>'+(a?'<button class="btn btn-block btn-outline" style="margin-top:8px" onclick="advxReview(\''+id+'\')">See solutions</button>':'')+'</div>'; }).join("")+'</div>'; });
-  if(L.owner) h+='<div class="ax-up"><b>Owner: upload new Advanced mocks</b><div>Choose the dr01.json style files from your private folder. They go to the server, never into the website files.</div><input type="file" id="axUp" accept=".json" multiple><button class="btn" onclick="advxUpload()">Upload</button><div id="axLog" style="margin-top:8px"></div></div>';
-  b.innerHTML=h;
+/* ---- cards join the existing Advanced lists and carry on their numbering ----
+   dr01 -> Advanced Mock 31 (after the 30 older ones), tw01 -> 31 for Class 12, el01 -> Class 11 Advanced Mock 26 */
+var FROM={dr:30,tw:30,el:25};
+function label(id){ var p=id.slice(0,2); return (p==="el"?"Class 11 ":"")+"Advanced Mock "+(FROM[p]+parseInt(id.slice(2),10)); }
+function add(gridId,ids){
+  var g=$(gridId); if(!g) return; [].slice.call(g.querySelectorAll(".ax-card")).forEach(function(x){ x.remove(); });
+  g.insertAdjacentHTML("beforeend",ids.map(function(id){ var a=L.attempts[id],p=id.slice(0,2);
+    return '<div class="mk adv-mockcard ax-card"><span class="pat">'+(p==="el"?"Class 11 · JEE Advanced":"JEE Advanced"+(L.owner?" · "+NAME[p]+" plan":""))+'</span><h4>'+label(id)+'</h4><div class="meta">48 Q · 180 marks · 3 hrs · with solutions'+(a?' · Last score '+a.marks:'')+'</div><button class="btn btn-block" onclick="advxStart(\''+id+'\')">'+(a?'Take again':'Start Test')+'</button>'+(a?'<button class="btn btn-block btn-outline" style="margin-top:8px" onclick="advxReview(\''+id+'\')">See solutions</button>':'')+'</div>'; }).join(""));
 }
-window.renderAdvGrid=function(){ _grid(); if(!hasPaid()&&!(window.isOwnerUser&&isOwnerUser())) return; paint(); if(L) return; call({action:"list"}).then(function(d){ L=d; paint(); }).catch(function(){}); };
+function paint(){
+  if(!L) return; var ids=L.ids.slice().sort();
+  add("advGrid",ids.filter(function(x){ return x.slice(0,2)!=="el"; })); add("adv11Grid",ids.filter(function(x){ return x.slice(0,2)==="el"; }));
+  var g=$("advGrid"),b=$("advxBox"); if(!L.owner||!g||b) return;
+  b=document.createElement("div"); b.id="advxBox"; g.parentNode.insertBefore(b,g.nextSibling);
+  b.innerHTML='<div class="ax-up"><b>Owner: upload new Advanced mocks</b><div>Choose the dr01.json style files from your private folder. They go to the server, never into the website files. dr01 is shown as Advanced Mock 31, dr02 as 32, and so on.</div><input type="file" id="axUp" accept=".json" multiple><button class="btn" onclick="advxUpload()">Upload</button><div id="axLog" style="margin-top:8px"></div></div>';
+}
+function may(){ return hasPaid()||(window.isOwnerUser&&isOwnerUser()); }
+window.renderAdvGrid=function(){ _grid(); if(!may()) return; paint(); if(L) return; call({action:"list"}).then(function(d){ L=d; paint(); }).catch(function(){}); };
+var _grid11=window.renderAdv11Grid; if(_grid11) window.renderAdv11Grid=function(){ _grid11(); if(may()) paint(); };
 window.advxUpload=function(){
   var f=[].slice.call(($("axUp")||{}).files||[]),log=$("axLog"),i=0; if(!f.length){ toast("Choose files first.",true); return; } log.innerHTML="";
-  (function next(){ if(i>=f.length){ log.innerHTML+="<div>Done.</div>"; L=null; call({action:"list"}).then(function(d){ var t=log.innerHTML; L=d; paint(); $("axLog").innerHTML=t; }); return; }
-    var x=f[i++]; x.text().then(function(t){ var d=JSON.parse(t); d.action="import"; return call(d); }).then(function(d){ log.innerHTML+="<div>✅ "+esc(d.id)+" ("+d.questions+" questions)</div>"; next(); }).catch(function(e){ log.innerHTML+="<div>❌ "+esc(x.name)+": "+esc(e.message)+"</div>"; next(); }); })();
+  (function next(){ if(i>=f.length){ log.innerHTML+="<div>Done.</div>"; L=null; call({action:"list"}).then(function(d){ L=d; paint(); }); return; }
+    var x=f[i++]; x.text().then(function(t){ var d=JSON.parse(t); d.action="import"; return call(d); }).then(function(d){ log.innerHTML+="<div>✅ "+esc(d.id)+" → "+label(d.id)+" ("+d.questions+" questions)</div>"; next(); }).catch(function(e){ log.innerHTML+="<div>❌ "+esc(x.name)+": "+esc(e.message)+"</div>"; next(); }); })();
 };
 })();
