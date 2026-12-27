@@ -1891,7 +1891,7 @@ function startAdvTopic(i){
 }
 /* Class 11 Advanced mocks are served by /api/advmock and drawn by advx.js.
    Students without a plan see locked cards here. */
-var ADV11_COUNT=20;
+var ADV11_COUNT=25;
 function renderAdv11Grid(){
   var g=document.getElementById("adv11Grid"); if(!g) return; var paid=hasPaid(), html="";
   if(!paid) for(var i=0;i<ADV11_COUNT;i++) html+='<div class="mk adv-mockcard locked"><span class="pat">Class 11 · JEE Advanced</span><h4>Class 11 Advanced Mock '+(i+1)+' 🔒</h4><div class="meta">48 Q · 180 marks · 3 hrs · with solutions</div><button class="btn btn-block btn-outline" onclick="go(\'settings\')">Unlock with a plan</button></div>';
