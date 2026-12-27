@@ -1889,21 +1889,15 @@ function startAdvTopic(i){
   if(advTopicData){ run(); return; }
   fetch("adv_mocks.json").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); }).then(function(d){ advTopicData=d; run(); }).catch(function(){ payToast("Couldn't load the mock. Please refresh.", true); });
 }
-var ADV11_COUNT=25, adv11Data=null;
+/* Class 11 Advanced mocks are served by /api/advmock and drawn by advx.js.
+   Students without a plan see locked cards here. */
+var ADV11_COUNT=20;
 function renderAdv11Grid(){
-  var g=document.getElementById("adv11Grid"); if(!g) return; var paid=hasPaid();
-  var html="";
-  for(var i=0;i<ADV11_COUNT;i++){ var nm="Class 11 Advanced Mock "+(i+1);
-    if(!paid) html+='<div class="mk adv-mockcard locked"><span class="pat">Class 11 · JEE Advanced</span><h4>'+nm+' 🔒</h4><div class="meta">48 Q · 172 marks · 3 hrs · with solutions</div><button class="btn btn-block btn-outline" onclick="go(\'settings\')">Unlock with a plan</button></div>';
-    else html+='<div class="mk adv-mockcard"><span class="pat">Class 11 · JEE Advanced</span><h4>'+nm+'</h4><div class="meta">48 Q · 172 marks · 3 hrs · with solutions</div><button class="btn btn-block" onclick="adv11StartMock('+i+')">Start Test</button></div>';
-  }
+  var g=document.getElementById("adv11Grid"); if(!g) return; var paid=hasPaid(), html="";
+  if(!paid) for(var i=0;i<ADV11_COUNT;i++) html+='<div class="mk adv-mockcard locked"><span class="pat">Class 11 · JEE Advanced</span><h4>Class 11 Advanced Mock '+(i+1)+' 🔒</h4><div class="meta">48 Q · 180 marks · 3 hrs · with solutions</div><button class="btn btn-block btn-outline" onclick="go(\'settings\')">Unlock with a plan</button></div>';
   g.innerHTML=html;
-}
-function adv11StartMock(i){
-  if(!hasPaid()){ go("settings"); payToast("JEE Advanced mocks are part of a plan. Choose a plan to unlock.", true); return; }
-  function run(){ var mk=adv11Data[i]; if(!mk){ payToast("Mock unavailable.", true); return; } advBegin("Class 11 Advanced Mock "+(i+1), mk, 172); }
-  if(adv11Data){ run(); return; }
-  fetch("mains11_bank/adv11_mocks.json").then(function(r){ if(!r.ok) throw new Error("load"); return r.json(); }).then(function(d){ adv11Data=d; run(); }).catch(function(){ payToast("Couldn't load the mock. Please refresh.", true); });
+  /* Class 12 and Dropper plans have their own Advanced list, so an empty block is not shown to them */
+  var pl=currentProfile&&currentProfile.plan; g.parentNode.style.display=(pl==="grade12"||pl==="dropper")&&!isOwnerUser()?"none":"";
 }
 function advSubjects(){ var seen=[]; advS.qs.forEach(function(q){ if(seen.indexOf(q.subject)<0) seen.push(q.subject); }); return seen; }
 function advBuildSections(){ var el=document.getElementById("adv_sections"); el.innerHTML=advSubjects().map(function(s){ return '<div class="stab" data-sub="'+s+'" onclick="advJumpSubject(\''+s+'\')">'+s+'</div>'; }).join(""); }

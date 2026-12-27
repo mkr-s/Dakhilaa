@@ -80,8 +80,8 @@ window.advxReview=function(id){
 };
 
 /* ---- cards join the existing Advanced lists and carry on their numbering ----
-   dr01 -> Advanced Mock 31 (after the 30 older ones), tw01 -> 31 for Class 12, el01 -> Class 11 Advanced Mock 26 */
-var FROM={dr:30,tw:30,el:25};
+   dr01 -> Advanced Mock 31 (after the 30 older ones), tw01 -> 31 for Class 12, el01 -> Class 11 Advanced Mock 1 */
+var FROM={dr:30,tw:30,el:0};
 function label(id){ var p=id.slice(0,2); return (p==="el"?"Class 11 ":"")+"Advanced Mock "+(FROM[p]+parseInt(id.slice(2),10)); }
 function add(gridId,ids){
   var g=$(gridId); if(!g) return; [].slice.call(g.querySelectorAll(".ax-card")).forEach(function(x){ x.remove(); });
@@ -93,7 +93,7 @@ function paint(){
   add("advGrid",ids.filter(function(x){ return x.slice(0,2)!=="el"; })); add("adv11Grid",ids.filter(function(x){ return x.slice(0,2)==="el"; }));
   var g=$("advGrid"),b=$("advxBox"); if(!L.owner||!g||b) return;
   b=document.createElement("div"); b.id="advxBox"; g.parentNode.insertBefore(b,g.nextSibling);
-  b.innerHTML='<div class="ax-up"><b>Owner: upload new Advanced mocks</b><div>Choose the dr01.json style files from your private folder. They go to the server, never into the website files. dr01 is shown as Advanced Mock 31, dr02 as 32, and so on.</div><input type="file" id="axUp" accept=".json" multiple><button class="btn" onclick="advxUpload()">Upload</button><div id="axLog" style="margin-top:8px"></div></div>';
+  b.innerHTML='<div class="ax-up"><b>Owner: upload new Advanced mocks</b><div>Choose the dr01.json style files from your private folder. They go to the server, never into the website files. dr01 and tw01 are shown as Advanced Mock 31, and el01 as Class 11 Advanced Mock 1.</div><input type="file" id="axUp" accept=".json" multiple><button class="btn" onclick="advxUpload()">Upload</button><div id="axLog" style="margin-top:8px"></div></div>';
 }
 function may(){ return hasPaid()||(window.isOwnerUser&&isOwnerUser()); }
 window.renderAdvGrid=function(){ _grid(); if(!may()) return; paint(); if(L) return; call({action:"list"}).then(function(d){ L=d; paint(); }).catch(function(){}); };
