@@ -24,6 +24,8 @@ function typeset(el){ try{ if(window.renderMathInElement) renderMathInElement(el
 function toast(m,err){ if(typeof payToast==="function") payToast(m,err); else alert(m); }
 function mid(n){ return "m"+(n<10?"0":"")+n; }
 function mnum(id){ return parseInt(String(id).slice(1),10); }
+/* CR.off > 0 means the mock was opened from the yearly-plan list (Mock / Chapter Tests), where m01 is JEE Main Mock 35 */
+function mname(id){ return CR.off ? "JEE Main Mock "+(CR.off+mnum(id)) : "Mock "+mnum(id); }
 function level(n){ return n<=40?["Medium","#4ade80"]:(n<=60?["Medium–hard","#fb923c"]:["Exam-level+","#c4b5fd"]); }
 function fmt(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return (h?h+":":"")+(m<10?"0":"")+m+":"+(x<10?"0":"")+x; }
 function daysTo(iso){ var t=new Date(iso+"T00:00:00+05:30").getTime(); return Math.ceil((t-Date.now())/86400000); }
@@ -109,6 +111,7 @@ function load(force){
   return api("list").then(function(d){ CR.list=d; return d; });
 }
 window.crashRender=function(){
+  CR.off=0;
   ensureDom(); var host=$("sec-crash"); if(!host) return;
   if(typeof curSec==="undefined" || curSec==="crash") host.classList.remove("hidden");
   if(!CR.list) host.innerHTML='<div class="coming"><div class="ic">⏳</div><b>Loading your Crash Course…</b></div>';
@@ -333,11 +336,12 @@ function freeHTML(L){
   });
   return h+'</div><p style="color:var(--muted);font-size:13px;margin-top:10px">Like it? The other '+(100-ids.length)+' mocks unlock when you join.</p></div>';
 }
+function planNote(){ return '<div class="cr-box" style="border-color:rgba(74,222,128,.45)"><h4>✅ All 100 mocks are already in your yearly plan</h4><p style="color:var(--muted);font-size:14px;margin:4px 0 12px">You will find them in Mock / Chapter Tests. Buy the course below only if you also want its 60-day study plan, short notes, chapter weightage and strategy lessons.</p><button class="btn" onclick="go(\'tests\')">Open my mocks →</button></div>'; }
 function salesHTML(L){
   if(L.bought && L.expired) return '<div class="coming"><div class="ic">🏁</div><b>The JEE Main 2027 Crash Course ended on 10 April 2027.</b><p style="margin-top:6px">Thank you for preparing with Dakhilaa. All the best for your results!</p></div>';
   var closed=Date.now()>CR.validUntil;
   return '<div class="cr-sales">'+
-    freeHTML(L)+
+    (L.inPlan?planNote():freeHTML(L))+
     '<div class="cr-hero"><div class="cr-hero-in" style="grid-template-columns:1fr"><div><span class="cr-tag">🔥 New · JEE Main 2027</span><h2>Make exam day feel like your 101st attempt.</h2><p>100 full-length original mocks, analysis that shows why every mark slipped away, and a plan that already knows what you should do tomorrow.</p></div></div></div>'+
     '<div class="cr-bens">'+
       '<div class="cr-ben">🎯<b>The real paper stops scaring you</b><span>Same pattern, same clock, same pressure — 100 times.</span></div>'+
@@ -406,16 +410,16 @@ window.crashOpen=function(id){
   ensureDom(); var n=mnum(id), resume=CR.list && CR.list.running && CR.list.running[id];
   var el=$("crashIntro");
   el.innerHTML='<div class="cr-intro"><button class="btn btn-outline" style="padding:8px 14px" onclick="crashBack()">← Back</button>'+
-   '<h2 style="margin-top:16px">Mock '+n+' · JEE Main pattern</h2><div style="color:var(--muted)">'+level(n)[0]+' · 75 questions · 300 marks · 3 hours</div>'+
+   '<h2 style="margin-top:16px">'+mname(id)+' · JEE Main pattern</h2><div style="color:var(--muted)">'+level(n)[0]+' · 75 questions · 300 marks · 3 hours</div>'+
    '<div class="card"><table><tr><th>Subject</th><th>Section A (MCQ)</th><th>Section B (Numerical)</th><th>Marks</th></tr><tr><td>Physics</td><td>20</td><td>5</td><td>100</td></tr><tr><td>Chemistry</td><td>20</td><td>5</td><td>100</td></tr><tr><td>Mathematics</td><td>20</td><td>5</td><td>100</td></tr></table></div>'+
-   '<div class="card"><b>Rules</b><ul style="margin-top:8px"><li>+4 for a correct answer, −1 for a wrong answer in <b>both</b> sections. Unanswered: 0.</li><li>The timer runs on our server. Closing the page does not stop it — you can resume within the 3 hours.</li><li>The paper is auto-submitted when time ends. Each mock can be submitted <b>once</b>; your first attempt sets your course rank.</li><li>Use “Mark for review” freely — answered questions that are marked are still evaluated.</li></ul></div>'+
+   '<div class="card"><b>Rules</b><ul style="margin-top:8px"><li>+4 for a correct answer, −1 for a wrong answer in <b>both</b> sections. Unanswered: 0.</li><li>The timer runs on our server. Closing the page does not stop it — you can resume within the 3 hours.</li><li>The paper is auto-submitted when time ends. Each mock can be submitted <b>once</b>; your first attempt sets your rank.</li><li>Use “Mark for review” freely — answered questions that are marked are still evaluated.</li></ul></div>'+
    '<div class="card"><b>Question palette</b><div class="cr-legend" style="margin-top:10px"><span><i class="st-nv" style="width:18px;height:18px;border-radius:4px;display:inline-block"></i>Not visited</span><span><i class="st-na" style="width:18px;height:18px;border-radius:4px;display:inline-block"></i>Not answered</span><span><i class="st-a" style="width:18px;height:18px;border-radius:4px;display:inline-block"></i>Answered</span><span><i class="st-m" style="width:18px;height:18px;display:inline-block"></i>Marked for review</span><span style="grid-column:1/-1"><i class="st-am" style="width:18px;height:18px;display:inline-block;position:relative"></i>Answered &amp; marked (will be evaluated)</span></div></div>'+
    '<div class="card" style="border-color:rgba(239,68,68,.4)"><b>🔒 Exam integrity</b><ul style="margin-top:8px"><li>Questions can\'t be downloaded, copied or printed. Each screen carries a Dakhilaa watermark with your account ID.</li><li>Switching tabs or apps pauses the screen and is <b>counted</b>, like a real CBT.</li><li>Sharing the paper may lead to your access being removed without refund.</li></ul></div>'+
    '<label class="cr-agree"><input type="checkbox" id="crAgree"> I have read the instructions and will attempt this mock honestly in one sitting.</label>'+
-   '<button class="btn btn-block" style="padding:14px" onclick="crashBegin(\''+id+'\')">'+(resume?'Resume Mock '+n+' →':'I am ready — begin Mock '+n+' →')+'</button></div>';
+   '<button class="btn btn-block" style="padding:14px" onclick="crashBegin(\''+id+'\')">'+(resume?'Resume '+mname(id)+' →':'I am ready — begin '+mname(id)+' →')+'</button></div>';
   show("crashIntro");
 };
-window.crashBack=function(){ disarm(); show("shell"); if(typeof go==="function") go("crash"); };
+window.crashBack=function(){ disarm(); show("shell"); if(typeof go==="function") go(CR.off?"tests":"crash"); };
 
 /* ---------------- exam engine ---------------- */
 function saveKey(id){ return "crx_"+uidKey()+"_"+id; }
@@ -426,7 +430,7 @@ window.crashBegin=function(id){
   api("start",{mock:id}).then(function(d){
     var n=d.qs.length, sv=null; try{ sv=JSON.parse(localStorage.getItem(saveKey(id))||"null"); }catch(e){}
     if(sv && sv.endAt!==d.endAt) sv=null;
-    CR.x={ mock:id, title:d.title||("Mock "+mnum(id)), qs:d.qs, endAt:d.endAt, skew:(d.now||Date.now())-Date.now(),
+    CR.x={ mock:id, title:CR.off?mname(id):(d.title||("Mock "+mnum(id))), qs:d.qs, endAt:d.endAt, skew:(d.now||Date.now())-Date.now(),
       picks:sv?sv.picks:new Array(n).fill(null), mark:sv?sv.mark:new Array(n).fill(false), vis:sv?sv.vis:new Array(n).fill(false), times:sv?sv.times:new Array(n).fill(0),
       cur:sv?sv.cur:0, flags:sv?sv.flags:{tabSwitch:0,blocked:0}, t0:Date.now(), submitting:false };
     buildExam(); arm(true); go2(CR.x.cur); tick(); CR.x.timer=setInterval(tick,1000); show("crashScreen");
@@ -445,7 +449,7 @@ function wmHTML(){
 }
 function buildExam(){
   var X=CR.x, p=(typeof currentProfile!=="undefined" && currentProfile)||{};
-  $("crashScreen").innerHTML='<div class="cx"><div class="cx-top"><div><div class="tt">'+esc(X.title)+' · JEE Main 2027 Crash Course</div><div class="who">Candidate: '+esc(p.name||"Student")+'</div></div><div class="cx-timer" id="cxTimer">--:--</div></div>'+
+  $("crashScreen").innerHTML='<div class="cx"><div class="cx-top"><div><div class="tt">'+esc(X.title)+(CR.off?' · JEE Main 2027 pattern':' · JEE Main 2027 Crash Course')+'</div><div class="who">Candidate: '+esc(p.name||"Student")+'</div></div><div class="cx-timer" id="cxTimer">--:--</div></div>'+
     '<div class="cx-subs" id="cxSubs"></div><div class="cx-body"><div class="cx-main" id="cxMain"></div>'+
     '<div class="cx-side"><div class="cx-lg"><span><i class="st-nv"></i>Not visited</span><span><i class="st-na"></i>Not answered</span><span><i class="st-a"></i>Answered</span><span><i class="st-m" style="border-radius:50%"></i>Marked</span><span style="grid-column:1/-1"><i class="st-am" style="border-radius:50%"></i>Answered &amp; marked</span></div>'+
     '<h5 id="cxPalH">Physics</h5><div class="cx-pal" id="cxPal"></div><div class="cx-cnt" id="cxCnt"></div>'+
@@ -555,11 +559,11 @@ function renderResult(d){
   var att=A.correct+A.wrong, acc=att?Math.round(100*A.correct/att):0, tUsed=A.perQ.reduce(function(s,q){ return s+(q.t||0); },0);
   var R=A.rank||{rank:1,of:1,pctile:100}, pct=estPct(mk), air=estAIR(mk);
   var h='<div class="rr">'+wmHTML().replace('class="cr-wm"','class="cr-wm" style="position:fixed"')+
-   '<div class="rr-top"><button class="btn btn-outline" style="padding:8px 14px" onclick="crashBack()">← Crash Course</button><div style="color:var(--muted);font-size:13px">'+esc(qs.length?("Mock "+mnum(A.mock||d.mock||"m0")):"")+(A.late?' · submitted after time':'')+'</div></div>'+
+   '<div class="rr-top"><button class="btn btn-outline" style="padding:8px 14px" onclick="crashBack()">'+(CR.off?'← All tests':'← Crash Course')+'</button><div style="color:var(--muted);font-size:13px">'+esc(qs.length?mname(A.mock||d.mock||"m0"):"")+(A.late?' · submitted after time':'')+'</div></div>'+
    '<div class="rr-hero"><div class="in"><div class="rr-score"><b>'+mk+'</b><span>out of 300</span></div><div class="rr-kpis">'+
      kpi(A.correct,"Correct (+4)","#4ade80")+kpi(A.wrong,"Wrong (−1)","#f87171")+kpi(A.blank,"Skipped","#94a3b8")+kpi(acc+"%","Accuracy","#fbbf24")+'</div></div></div>';
   // rank
-  h+='<div class="rr-two"><div class="rr-card"><h4>🏆 Your rank in this mock</h4><div class="sub">Among Dakhilaa Crash Course students who took Mock '+mnum(A.mock||"m0")+'</div><div class="rr-big">#'+R.rank+' <span style="font-size:15px;color:var(--muted);font-weight:600">of '+R.of+'</span></div>'+
+  h+='<div class="rr-two"><div class="rr-card"><h4>🏆 Your rank in this mock</h4><div class="sub">Among Dakhilaa students who took '+mname(A.mock||"m0")+'</div><div class="rr-big">#'+R.rank+' <span style="font-size:15px;color:var(--muted);font-weight:600">of '+R.of+'</span></div>'+
      '<div style="margin-top:6px">Better than <b>'+(R.of>1?R.pctile.toFixed(1):"—")+'%</b> of students · class average <b>'+(R.avg!=null?R.avg:"—")+'</b></div>'+(R.of<20?'<div class="rr-note">Only '+R.of+' student'+(R.of>1?'s':'')+' so far — your rank updates live as more students take this mock.</div>':'<div class="rr-note">Live rank — updates as more students take this mock.</div>')+'</div>'+
    '<div class="rr-card"><h4>📈 Estimated JEE Main standing</h4><div class="sub">If you scored '+mk+'/300 in the real exam</div><div class="rr-big">'+pct.toFixed(2)+' <span style="font-size:15px;color:var(--muted);font-weight:600">percentile</span></div><div style="margin-top:6px">Estimated All-India Rank <b>~'+air.toLocaleString("en-IN")+'</b></div><div class="rr-note">Approximate, based on recent JEE Main marks-vs-percentile trends — not an official NTA figure.</div></div></div>';
   // gap
@@ -590,7 +594,7 @@ function renderResult(d){
      (sinks.length?'<div class="rr-tip">🕳️ Time sinks: '+sinks.map(function(s){ return '<a style="color:var(--orange-l);cursor:pointer" onclick="crashJump('+s.i+')">Q'+(s.i+1)+'</a> ('+fmt(s.t*1000)+')'; }).join(", ")+' — over 4 minutes each and still not correct. Next time, mark &amp; move after 3 minutes.</div>':'')+'</div></div>';
   // review
   h+='<div class="rr-card"><h4>📝 Question-by-question review</h4><div class="cr-filter" style="margin-top:8px">'+[["all","All 75"],["wrong","Wrong"],["blank","Skipped"],["right","Correct"]].map(function(f){ return '<button class="cr-chip'+(CR.rfilter===f[0]?' on':'')+'" onclick="crashRF(\''+f[0]+'\')">'+f[1]+'</button>'; }).join("")+'</div><div id="crRev"></div></div>';
-  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn btn-outline" onclick="crashBack()">← Back to Crash Course</button></div></div>';
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn btn-outline" onclick="crashBack()">'+(CR.off?'← Back to all tests':'← Back to Crash Course')+'</button></div></div>';
   $("crashResult").innerHTML=h; renderReview(); typeset($("crashResult")); arm(false); show("crashResult");
 }
 function kpi(v,l,c){ return '<div class="rr-kpi"><b style="color:'+c+'">'+v+'</b><span>'+l+'</span></div>'; }
@@ -635,9 +639,29 @@ window.crashOverviewCard=function(){
   var c=$("crOvCard"); if(!c){ c=document.createElement("div"); c.id="crOvCard"; c.style.marginBottom="18px"; ov.insertBefore(c, ov.firstChild); }
   load(false).then(function(L){
     if(L.enrolled){ var nx=nextMock(); c.innerHTML='<div class="cr-next"><div><h3>🔥 Crash Course'+(nx?' — next: Mock '+mnum(nx.id):'')+'</h3><p>'+Object.keys(L.attempts||{}).length+' of 100 mocks done · access till 10 Apr 2027</p></div><button class="btn" onclick="go(\'crash\')">Open →</button></div>'; }
+    else if(L.inPlan){ c.innerHTML='<div class="cr-next"><div><h3>🔥 100 JEE Main 2027 mocks are in your plan</h3><p>Score, rank and the reason behind every lost mark · '+Object.keys(L.attempts||{}).length+' of 100 done</p></div><button class="btn" onclick="go(\'tests\')">Open mocks →</button></div>'; }
     else if(!(L.bought&&L.expired) && Date.now()<CR.validUntil){ var fr=(L.free||[]).filter(function(id){ return (L.ids||[]).indexOf(id)>=0; }).length; c.innerHTML='<div class="cr-next"><div><h3>🔥 New: JEE Main 2027 Crash Course</h3><p>'+(fr?('🎁 '+fr+' full mocks FREE — try now · '):'')+'100 full mocks · mistake-reason analysis · 60-day plan — '+CR.price+', till 10 Apr 2027</p></div><button class="btn" onclick="go(\'crash\')">'+(fr?'Try free →':'See it →')+'</button></div>'; }
     else c.innerHTML="";
   }).catch(function(){ c.innerHTML=""; });
+};
+/* ---- the same 100 mocks inside Mock / Chapter Tests (Class 12 & Dropper), numbered on after the older ones ---- */
+window.crashFrom=function(off,id,rev){ CR.off=off; if(rev) crashReview(id); else { ensureDom(); crashOpen(id); } };
+window.crashTestCards=function(g,off,paid){
+  function draw(L){
+    [].slice.call(g.querySelectorAll(".cr-main")).forEach(function(x){ x.remove(); });
+    var h="", ids=L?(L.ids||[]):null, att=L?L.attempts||{}:{}, run=L?L.running||{}:{}, open=!!(L&&(L.enrolled||L.inPlan));
+    for(var n=1;n<=100;n++){ var id=mid(n), a=att[id], free=!!L&&(L.free||[]).indexOf(id)>=0, nm="JEE Main Mock "+(off+n);
+      if(ids&&ids.indexOf(id)<0) continue;
+      var meta="75 Questions · 180 min · +4 / −1 · rank &amp; mistake analysis", call="crashFrom("+off+",'"+id+"'";
+      var top='<span class="pat">JEE Main 2027'+(free&&!open?' · Free':'')+'</span><h4>'+nm;
+      if(a) h+='<div class="mk cr-main">'+top+'</h4><div class="meta">Done · '+a.marks+' / 300</div><button class="btn btn-block btn-outline" onclick="'+call+',1)">See analysis</button></div>';
+      else if(open||free) h+='<div class="mk cr-main">'+top+'</h4><div class="meta">'+meta+'</div><button class="btn btn-block" onclick="'+call+')">'+(run[id]?'Resume Test':'Start Test')+'</button></div>';
+      else if(L||!paid) h+='<div class="mk cr-main locked">'+top+' 🔒</h4><div class="meta">'+meta+'</div><button class="btn btn-block btn-outline" onclick="go(\'settings\')">Unlock with a plan</button></div>';
+    }
+    g.insertAdjacentHTML("beforeend",h);
+  }
+  draw(CR.list||null);
+  load(true).then(draw).catch(function(e){ if(paid&&!CR.list) g.insertAdjacentHTML("beforeend",'<div class="mk cr-main"><h4>100 more JEE Main mocks</h4><div class="meta">They could not be loaded. Please check your internet.</div><button class="btn btn-block btn-outline" onclick="mnRenderTests()">Try again</button></div>'); });
 };
 window.crashAfterEnter=function(){
   var q=null; try{ q=new URLSearchParams(location.search); }catch(e){}

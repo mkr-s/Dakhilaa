@@ -1849,7 +1849,7 @@ function upsertGrowth(){
     }
   } else { persistDB(); }
 }
-function startMock(i){ var m=MOCKS[i]; if(!m) return; if(!hasPaid() && i>=FREE_MOCKS){ go("settings"); payToast("This mock is part of a plan. Choose a plan to unlock all mock tests.", true); return; } beginTest(m.questions.slice(), "mock", true, 180, m.name); }
+function startMock(i){ var m=MOCKS[i]; if(!m) return; if(!hasPaid() && i>=FREE_MOCKS){ go("settings"); payToast("This mock is part of a plan. Choose a plan to unlock all mock tests.", true); return; } beginTest(m.questions.slice(), "mock", true, 180, mnMocks?"JEE Main Mock "+(mnMocks.length+i+1):m.name); }
 
 /* ================= JEE ADVANCED ENGINE ================= */
 var ADV_PAPERS={ p1:{name:"JEE Advanced 2025 — Paper 1", file:"adv_2025_p1.json", max:180}, p2:{name:"JEE Advanced 2025 — Paper 2", file:"adv_2025_p2.json", max:180} };
@@ -2040,11 +2040,12 @@ function mnRenderMocks(){
   var base=mnMocks?mnMocks.length:0;
   html += MOCKS.map(function(m,i){
     var locked=(!paid && i>=FREE_MOCKS);
-    var label="Mock Test "+(base+i+1);
+    var label="JEE Main Mock "+(base+i+1);
     if(locked) return '<div class="mk locked"><span class="pat">JEE Main Pattern</span><h4>'+label+' 🔒</h4><div class="meta">75 Questions · 180 min · +4 / −1</div><button class="btn btn-block btn-outline" onclick="go(\'settings\')">Unlock with a plan</button></div>';
     return '<div class="mk"><span class="pat">JEE Main Pattern</span><h4>'+label+'</h4><div class="meta">75 Questions · 180 min · +4 / −1</div><button class="btn btn-block" onclick="startMock('+i+')">Start Test</button></div>';
   }).join("");
   g.innerHTML=html;
+  if(window.crashTestCards) crashTestCards(g, base+MOCKS.length, paid);
 }
 function mnChap(el){ var c=el.parentElement.querySelectorAll(".chip"); for(var i=0;i<c.length;i++) c[i].classList.remove("active"); el.classList.add("active"); mnCurSub=el.getAttribute("data-s"); mnRenderChap(); }
 function mnRenderChap(){

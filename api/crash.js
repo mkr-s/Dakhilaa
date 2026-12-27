@@ -116,6 +116,8 @@ module.exports = async function (req, res) {
   var bought = !!(userDoc.exists && userDoc.data().crash27 === true);
   var expired = Date.now() > VALID_UNTIL;
   var enrolled = isOwner || (bought && !expired);
+  // Class 12 and Dropper yearly plans include the 100 mocks (not the course notes, lessons or plan).
+  var inPlan = userDoc.exists && ["grade12", "dropper"].indexOf(userDoc.data().plan) >= 0;
   var mock = String(body.mock || "").replace(/[^a-z0-9]/g, "").slice(0, 8);
   var aid = uid + "_" + mock;
 
@@ -131,7 +133,7 @@ module.exports = async function (req, res) {
       prog.forEach(function (d) { var p = d.data(); if (!mine[p.mock] && Date.now() < p.startedAt + DURATION_MS + GRACE_MS) running[p.mock] = p.startedAt + DURATION_MS; });
       var cmeta = await db.collection("crash_meta").doc("content").get();
       var cids = cmeta.exists ? (cmeta.data().ids || []) : [];
-      return send(res, 200, { content: cids, enrolled: enrolled, bought: bought, expired: expired && !isOwner, validUntil: VALID_UNTIL, total: 100, ids: ids.sort(), attempts: mine, running: running, free: FREE_MOCKS, now: Date.now() });
+      return send(res, 200, { content: cids, enrolled: enrolled, inPlan: inPlan, bought: bought, expired: expired && !isOwner, validUntil: VALID_UNTIL, total: 100, ids: ids.sort(), attempts: mine, running: running, free: FREE_MOCKS, now: Date.now() });
     }
 
     if (body.action === "content") {
@@ -144,8 +146,8 @@ module.exports = async function (req, res) {
     }
 
     if (!mock) return send(res, 400, { error: "Missing mock." });
-    if (!isOwner && bought && expired) return send(res, 403, { error: "The Crash Course ended on 10 April 2027.", expired: true });
-    if (!enrolled && FREE_MOCKS.indexOf(mock) < 0) return send(res, 403, { error: "Join the Crash Course to unlock this mock.", needEnroll: true });
+    if (!isOwner && !inPlan && bought && expired) return send(res, 403, { error: "The Crash Course ended on 10 April 2027.", expired: true });
+    if (!enrolled && !inPlan && FREE_MOCKS.indexOf(mock) < 0) return send(res, 403, { error: "Join the Crash Course to unlock this mock.", needEnroll: true });
 
     if (body.action === "start") {
       var done = await db.collection("crash_attempts").doc(aid).get();
