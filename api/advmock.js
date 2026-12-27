@@ -55,8 +55,19 @@ module.exports = async function (req, res) {
       var id = String(b.id || "");
       if (!/^(dr|tw|el)\d{2}$/.test(id) || !Array.isArray(b.paper) || !Array.isArray(b.key) || b.paper.length !== 48 || b.key.length !== 48) return send(res, 400, { error: "Not a valid Advanced mock file." });
       // Never replace a paper that a student has already attempted.
-      if ((await db.collection("advx_papers").doc(id).get()).exists) {
+      var was = await db.collection("advx_papers").doc(id).get();
+      if (was.exists) {
         var t = await db.collection("advx_attempts").where("mock", "==", id).limit(1).get();
+        if (!t.empty) {
+          // Same questions, same options, same answers: only the solution text and the reasons may be updated.
+          var ok = (await db.collection("advx_keys").doc(id).get()).data().key;
+          var core = function (k) { return [k.a || "", k.v || "", k.lo === undefined ? "" : k.lo, k.hi === undefined ? "" : k.hi].join("~"); };
+          var face = function (q) { return JSON.stringify([q.n, q.s, q.t, q.q, q.o || 0, q.l1 || 0, q.l2 || 0]); };
+          if (was.data().qs.every(function (q, i) { return face(q) === face(b.paper[i]) && core(ok[i]) === core(b.key[i]); })) {
+            await db.collection("advx_keys").doc(id).set({ key: b.key });
+            return send(res, 200, { ok: true, id: id, questions: 48, note: "solutions updated, marks unchanged" });
+          }
+        }
         if (!t.empty) return send(res, 409, { error: id + " already has student attempts, so it was NOT replaced." });
       }
       await db.collection("advx_papers").doc(id).set({ no: +b.no || 0, title: String(b.title || id), qs: b.paper });
