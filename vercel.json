@@ -1,0 +1,54 @@
+{
+  "redirects": [
+    {
+      "source": "/jee-main-mock-test-with-solutions.html",
+      "destination": "/jee-main-mock-test-2027.html",
+      "permanent": true
+    },
+    {
+      "source": "/jee-main-full-syllabus-mock-test.html",
+      "destination": "/jee-main-mock-test-2027.html",
+      "permanent": true
+    },
+    {
+      "source": "/jee-main-mock-test-for-droppers.html",
+      "destination": "/jee-main-mock-test-2027.html",
+      "permanent": true
+    },
+    {
+      "source": "/how-many-mock-tests-jee-main.html",
+      "destination": "/jee-main-mock-test-2027.html",
+      "permanent": true
+    },
+    {
+      "source": "/low-score-in-jee-main-mock-test.html",
+      "destination": "/how-to-analyse-jee-main-mock-test.html",
+      "permanent": true
+    },
+    {
+      "source": "/stop-silly-mistakes-jee-main.html",
+      "destination": "/how-to-analyse-jee-main-mock-test.html",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-find-weak-topics-jee.html",
+      "destination": "/how-to-analyse-jee-main-mock-test.html",
+      "permanent": true
+    },
+    {
+      "source": "/jee-main-passing-marks.html",
+      "destination": "/jee-main-2027-cutoff.html",
+      "permanent": true
+    },
+    {
+      "source": "/percentile-required-for-jee-advanced-2027.html",
+      "destination": "/jee-main-2027-cutoff.html",
+      "permanent": true
+    },
+    {
+      "source": "/jee-main-admit-card-problems.html",
+      "destination": "/jee-main-2027-admit-card.html",
+      "permanent": true
+    }
+  ]
+}
